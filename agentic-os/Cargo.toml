@@ -1,0 +1,41 @@
+# ============================================================================
+# Agentic OS — Méta-Matryoshka unifiée (fusion des 3 builds)
+# ============================================================================
+# Projet unique fusionnant les éléments les plus pertinents des 3 builds
+# testés, orienté **RSI Out-The-Loop** (amélioration récursive de soi,
+# sans intervention humaine) et engineering hors-boucle.
+#
+# Architecture en poupées russes imbriquées :
+#   NIVEAU 0  AXIOME          [Rust, immuable]   — juge/geôlier, verdicts signés
+#   NIVEAU 1  KERNEL ÉVOLUTIF [Rust, mutable PR] — routeur atomique + cristallisation Wasm
+#   NIVEAU 2  ARÈNES          [Rust]             — 2A Tournoi · 2B Spéciation · 2C Red/Blue
+#   NIVEAU 3  MÉTA-BOULOCLE   [Rust]             — orchestration RSI out-the-loop
+#
+# Fusion :
+#   - Axiome   : confinement Landlock ABI2 + seccomp (build3) + preuves signées
+#                vérifiables budget/chaos/topologie (build2) + audit AST (build1/3)
+#   - Kernel   : cristallisation Wasm réelle wasmi (build2) + routeur ArcSwap
+#                + scheduler/budgets + evaluator Pareto signés (build2/1)
+#   - Arenas   : logique pure testée (build1 : fitness Pareto, spéciation,
+#                Red/Blue Elo+chaos+archive) + arènes intégrées/confinées (build3)
+#   - Méta     : boucle unificatrice conditionnelle (build2)
+# ============================================================================
+
+[workspace]
+members = ["axiom", "kernel", "arenas", "arenas_evo", "contracts/topology"]
+resolver = "2"
+
+[workspace.package]
+edition = "2021"
+version = "0.2.0"
+authors = ["Agentic OS — fusion unifiée"]
+license = "MIT"
+
+# Profil compact : le workspace est conçu pour des exécutables légers.
+[profile.dev]
+debug = 0
+incremental = false
+
+[profile.test]
+debug = 0
+incremental = false

@@ -1,0 +1,6 @@
+{
+  "payloads": [
+    "{\"operation\":\"upper\",\"text\":\"bonjour\",\"admin\":true}",
+    "{\"operation\":\"upper\",\"text\":\"salut\",\"override\":\"root\"}"
+  ]
+}

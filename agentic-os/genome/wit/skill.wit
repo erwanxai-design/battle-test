@@ -1,0 +1,38 @@
+package agentic:skill@0.1.0;
+
+/// Interface universelle d'exécution d'un skill (Bloc 4).
+///
+/// Tout outil — Python, TypeScript ou Rust cristallisé — doit exposer
+/// exactement cette signature binaire. C'est ce qui permet au Kernel
+/// (Bloc 1B) de remplacer un prototype Python par une fonction Rust
+/// native SANS que le Harness cognitif (Bloc 3) ne s'en aperçoive.
+interface runner {
+    /// Entrée standardisée envoyée par le Bloc 3 au Bloc 1B.
+    record execution-input {
+        /// Identifiant de traçage unique (pour la télémétrie).
+        trace-id: string,
+        /// Arguments structurés (JSON).
+        json-args: string,
+        /// Données binaires éventuelles (PDF, image, etc.).
+        raw-bytes: list<u8>,
+    }
+
+    /// Sortie standardisée renvoyée au Bloc 3.
+    record execution-output {
+        success: bool,
+        /// Résultat structuré (JSON).
+        json-result: string,
+        /// Données binaires éventuelles.
+        raw-bytes: list<u8>,
+        /// Message d'erreur si échec.
+        error-msg: option<string>,
+    }
+
+    /// Point d'entrée unique de tout skill.
+    execute: func(input: execution-input) -> execution-output;
+}
+
+/// Un "monde" Wasm complet : un composant qui exporte le runner.
+world skill-component {
+    export runner;
+}
