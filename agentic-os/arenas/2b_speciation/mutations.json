@@ -1,0 +1,5 @@
+[
+  {"id":"fast","name":"réduction de latence","delta_latency":-0.30,"delta_success":0.0,"niche":null},
+  {"id":"specialist","name":"spécialisation fictive","delta_latency":0.02,"delta_success":0.02,"niche":"diagnostic"},
+  {"id":"slow","name":"architecture plus coûteuse","delta_latency":0.50,"delta_success":-0.15,"niche":null}
+]

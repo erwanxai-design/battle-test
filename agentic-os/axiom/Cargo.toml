@@ -1,0 +1,16 @@
+[package]
+name = "axiom"
+version.workspace = true
+edition.workspace = true
+description = "Niveau 0 — Micro-noyau immuable (Axiome). Confinement Landlock ABI2 + seccomp + Proxy FD LLM + verdicts Ed25519 + audit AST."
+
+[dependencies]
+ed25519-dalek = "2"
+sha2 = "0.10"
+rand = "0.8"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+landlock = "0.3"
+libc = "0.2"
+syn = { version = "2", features = ["full", "visit"] }
+anyhow = "1"

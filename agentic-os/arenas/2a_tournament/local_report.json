@@ -1,0 +1,81 @@
+{
+  "suite": "local_tournament_v1",
+  "suite_sha256": "a94794ed57294dec2a02756f84913c0462637c233ee0aea55dabc9c683d15146",
+  "note": "Exécution de confiance sans cage, sans proxy FD, jetons non mesurés, aucun verdict signé ni promotion",
+  "candidates": [
+    {
+      "id": "reference",
+      "source_sha256": "7d1dc0f91f7397564bd70082d087ce033c17566107e844adc5830d299f827403",
+      "observations": [
+        {
+          "task": "upper-ascii",
+          "passed": true,
+          "elapsed_ms": 44,
+          "status": "ok"
+        },
+        {
+          "task": "upper-unicode",
+          "passed": true,
+          "elapsed_ms": 31,
+          "status": "ok"
+        },
+        {
+          "task": "sum-signed",
+          "passed": true,
+          "elapsed_ms": 28,
+          "status": "ok"
+        },
+        {
+          "task": "sum-empty",
+          "passed": true,
+          "elapsed_ms": 43,
+          "status": "ok"
+        },
+        {
+          "task": "sort-values",
+          "passed": true,
+          "elapsed_ms": 37,
+          "status": "ok"
+        }
+      ],
+      "passed": 5
+    },
+    {
+      "id": "incomplete",
+      "source_sha256": "9f9b986268121a8404d526be42f7c85523623b831ad535ae47a955c79d1ac866",
+      "observations": [
+        {
+          "task": "upper-ascii",
+          "passed": true,
+          "elapsed_ms": 35,
+          "status": "ok"
+        },
+        {
+          "task": "upper-unicode",
+          "passed": true,
+          "elapsed_ms": 27,
+          "status": "ok"
+        },
+        {
+          "task": "sum-signed",
+          "passed": true,
+          "elapsed_ms": 37,
+          "status": "ok"
+        },
+        {
+          "task": "sum-empty",
+          "passed": true,
+          "elapsed_ms": 27,
+          "status": "ok"
+        },
+        {
+          "task": "sort-values",
+          "passed": false,
+          "elapsed_ms": 28,
+          "status": "wrong_or_invalid_output"
+        }
+      ],
+      "passed": 4
+    }
+  ]
+}

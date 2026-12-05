@@ -1,0 +1,8 @@
+{
+  "schema":"kernel.meta.v1",
+  "cycles":1,
+  "budget":{"mock_units":1344,"calls":168,"wall_ms":35000},
+  "wasm_fuel_limit":980000,
+  "crystal_wat":"genome/crystallized/arithmetic.wat",
+  "blue_policy":"strict"
+}

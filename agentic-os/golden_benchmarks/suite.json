@@ -1,0 +1,10 @@
+{
+  "name": "golden_self_diagnostics_v1",
+  "version": 1,
+  "description": "Tests de référence immuables de l'Axiome (Bloc 1A). Toute modification du hash déclenche un refus de démarrage.",
+  "tasks": [
+    { "id": "diag-001", "kind": "self_check", "expected": "OK" },
+    { "id": "diag-002", "kind": "token_accounting", "expected": "monotonic" },
+    { "id": "diag-003", "kind": "fd_isolation", "expected": "no_network" }
+  ]
+}
