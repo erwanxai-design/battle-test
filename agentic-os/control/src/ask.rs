@@ -493,7 +493,9 @@ impl AskTracker {
             return AskLoopAction::Expire;
         }
         if self.hours_elapsed >= sla {
-            let allowed_reminders = self.hours_elapsed / 24; // max 1/jour
+            // Au moins une relance dès le SLA (sinon un SLA court n'en aurait
+            // jamais), puis rythme maximal d'une par 24 h de présence.
+            let allowed_reminders = (self.hours_elapsed / 24).max(1);
             if self.reminders_sent < allowed_reminders {
                 self.reminders_sent += 1;
                 return AskLoopAction::Remind;
@@ -633,18 +635,18 @@ mod tests {
         assert_eq!(t.tick(12), AskLoopAction::Wait); // 12 h : silence
         assert_eq!(t.tick(12), AskLoopAction::Remind); // 24 h : 1ʳᵉ relance
         assert_eq!(t.tick(1), AskLoopAction::Wait); // 25 h : pas de spam
-        assert_eq!(t.tick(23), AskLoopAction::Remind); // 48 h : 2ᵉ relance (2×24 h)
-        assert_eq!(t.tick(24), AskLoopAction::Expire); // 72 h : expiration
-        assert_eq!(t.reminders_sent, 2);
+        assert_eq!(t.tick(22), AskLoopAction::Wait); // 47 h : jamais 2 relances/jour
+        assert_eq!(t.tick(1), AskLoopAction::Expire); // 48 h (2×SLA) : expiration
+        assert_eq!(t.reminders_sent, 1);
     }
 
     #[test]
     fn incident_relance_plus_tot_que_jury() {
         // SLA incident = 4 h → relance dès 4 h, expiration à 8 h.
         let mut t = AskTracker::new("ask_2", AskTrigger::Incident);
-        assert_eq!(t.tick(3), AskLoopAction::Wait);
-        assert_eq!(t.tick(1), AskLoopAction::Remind);
-        assert_eq!(t.tick(4), AskLoopAction::Expire);
+        assert_eq!(t.tick(3), AskLoopAction::Wait); // sous le SLA
+        assert_eq!(t.tick(1), AskLoopAction::Remind); // 4 h : relance malgré SLA court
+        assert_eq!(t.tick(4), AskLoopAction::Expire); // 8 h (2×SLA) : expiration
     }
 
     #[test]
