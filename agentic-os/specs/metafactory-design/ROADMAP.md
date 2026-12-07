@@ -1,0 +1,91 @@
+# Feuille de route — projet « META / metafactory » adossé à `agentic-os`
+
+**Décision :** 2026-12-07 · **Source :** `inbox/pack_construction_metafactory.zip`
+**Corpus de référence :** [`SOURCE.md`](SOURCE.md) (13 documents, empreintes vérifiées)
+**État du destinataire :** `agentic-os` = 6 crates, 97 tests, CI verte (Rust stable).
+
+---
+
+## 1. Constat de départ
+
+`agentic-os` implémente **les types** des 5 éléments RSI (`trace/`, `rsi/`) avec leurs invariants
+de journal (append-only, chaînage SHA-256, idempotencyKey, un seul writer). Il **n'implémente pas
+les politiques** décrites par le corpus META :
+
+| Politique du corpus | Fichier de design | État dans `agentic-os` |
+|---|---|---|
+| Budgets 5 comptes + ledger + fail-closed 80/100 % | `design_budgets.md` (C4) | ❌ absent |
+| Autonomie A0→A4 × 9 classes d'action | `design_autonomie.md` (C1) | ❌ absent |
+| Team Ask : 10 déclencheurs, decision ledger | `design_team_ask.md` (C3) | ❌ absent (le `rsi::feedback` écrit `decision.answered`, sans politique) |
+| Cycle de vie des usines (5 états) | `design_cycle_usines.md` (B1) | ❌ absent |
+| Index reconstruisible du journal (D5) | `design_trace.md` (A1/D5) | ⚠️ partiel : `TraceIndex` en mémoire, pas de reconstruction vérifiée ni de tolérance aux lignes tronquées |
+| API 15 routes + 4 serveurs MCP | `spec_api_systeme.md` | ❌ absent |
+| 5 portes P0→P4 + 6 drills | `design_dod_projet.md` (C8) | ❌ absent |
+
+**Conséquence :** le système mesure et récompense, mais il ne **borne** ni ne **gouverne** encore :
+rien n'empêche une boucle de dépasser un budget, de s'auto-promouvoir en A3/A4, ou de retirer une
+usine sans trace. C'est exactement le trou que le corpus META comble.
+
+---
+
+## 2. Principe directeur
+
+> **« Le design n'est pas livré parce qu'il est écrit ; il est livré quand un test déterministe le
+> couvre. »** (règle de fer du pack : *une récompense sans test déterministe = TODO*)
+
+Chaque incrément suit la même boucle :
+
+1. **Contrat pur** (aucune I/O, aucune dépendance nouvelle hors `serde`/`serde_json`/`sha2`/`trace`) ;
+2. **Tests déterministes** couvrant les DoD de la section correspondante du design ;
+3. **Branchement** sur le journal `trace/` (l'état se lit toujours dans la trace, jamais dans un
+   compteur volatil) ;
+4. **CI verte** avant tout élargissement de périmètre.
+
+---
+
+## 3. Phases
+
+### Phase 3 — `control` : budgets, autonomie, Team Ask, cycle de vie *(cette branche)*
+
+| Livrable | Design | Critères d'acceptation (extraits du DoD) |
+|---|---|---|
+| Crate `control::budget` | C4 | 5 comptes ; précédence `defaults < meta.toml < env < CLI < Team Ask` ; 80 % = lamp, 100 % = stop ; écriture ledger échouée ⇒ pas d'appel (fail-closed) ; dépassement ⇒ incident + `−1` niveau ; chorégraphie stop→receipt→level→ask→blocked testable en simulation |
+| Crate `control::autonomy` | C1 | Matrice **9 classes × 5 niveaux** complète (aucune case « à définir ») ; promotions calculables depuis la trace (fenêtre 14 j, seuils 10/20 tâches…) ; toute dégradation plus rapide que toute promotion ; A3 sans budget impossible ; pin humain non levable par l'agent |
+| Crate `control::ask` | C3 | **10 déclencheurs** en liste fermée ; format unique d'Ask (id, tâche, question, options, échéance, risque, preuve) ; decision ledger append-only ; Ask expiré ⇒ tâche `blocked` + digest, **zéro action sensible** |
+| Crate `control::factory` | B1 | 5 états MINTED/RUNNING/PAUSED/RETIRED/FAILED ; interdits testés (pas de DELETE dur, RETIRED→RUNNING impossible, MINTED→RUNNING sans `configure` refusé) ; registre = projection du journal |
+| `control::index` (contrat D5) | A1/D5 | Index **100 % reconstruisible** : drop + rebuild = mêmes réponses ; ligne tronquée ignorée + warning ; chaîne cassée détectée ; tables au schéma §5 (en mémoire, backend SQLite en Phase 5) |
+| Bin `meta-control` | — | Démonstration bout-en-bout : une tâche dépasse 100 % ⇒ la séquence exacte `budget.exhausted → level.change → decision.asked → task.blocked` est écrite dans un journal |
+
+**Hors périmètre de la Phase 3 :** HTTP/MCP (Phase 4), mailbox transport (Phase 5), projection/backport
+(Phase 6), golden tasks P0–P4 (Phase 7 — elles exigent un moteur d'exécution).
+
+**Risque identifié :** `cargo` est indisponible dans ce sandbox. La validation se fait par la CI GitHub
+(`cargo build/test --workspace`, Rust stable) ; un échec de compilation est corrigé au tour suivant.
+
+### Phase 4 — `radar` + API
+Ingestion des sources (opendevindex #5 comme moteur de scoring, funnel ASF #4 comme contrat 5 ports),
+`/v1/status`, `/v1/factories`, `/v1/jury/run`, 4 serveurs MCP / 14 tools. La spec 15 routes devient
+exécutable ; le harnais `engines/book/benchmarks/evals/` fournit les premiers golden tasks.
+
+### Phase 5 — exécution durable
+Prefect (#3) comme premier backend de scheduler derrière le kernel ; drills C8 §3 : crash mid-task,
+DB corrompue, sync multi-machines (le ledger `idempotencyKey` assure la déduplication).
+
+### Phase 6 — boucle agentique réelle
+Skills → workflows → board → review, inspiré de tinyfactory (#6) ; routage multi-persona (#8) ;
+cristallisation des skills validés en Wasm (déjà dans `kernel`).
+
+### Phase 7 — gouvernance et doctrine
+Intégrer les **12 vérifications** d'`erwanxai-2027` (#2) comme golden tasks : chaque sur-affirmation
+du corpus (« isolation absolue », « 100 % de réussite = sécurité », « hot-swap sans coupure ») devient
+un test négatif ou une note de limite dans la doc.
+
+---
+
+## 4. Traçabilité
+
+- **Aucune archive de l'inbox n'est modifiée** ; seuls les 13 documents de `specs/metafactory-design/`
+  sont copiés (empreintes dans `SOURCE.md`).
+- **Veto build honoré** : chaque phase ci-dessus est une *proposition ordonnée* ; une phase ne démarre
+  qu'une fois la précédente verte en CI **et** ses DoD couverts par des tests.
+- **Miroir EN (#14) exclu**, **export Chrome (#12) exclu** (données personnelles).

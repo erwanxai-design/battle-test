@@ -50,6 +50,17 @@ et *out-the-loop engineering*.
 | `arenas_evo`       | Niveau 2 : logique pure testée| build 1 (fusion 2A/2B/2C) |
 | `topology-contract`| Contrat déclaratif (topologie)| build 2                |
 
+### Spécifications et feuille de route
+
+| Dossier | Contenu |
+|---|---|
+| `specs/rsi-5-elements/` | Mission RSI (5 éléments) + 3 designs en **anglais** (miroir EN du pack) |
+| `specs/metafactory-design/` | Corpus de design META en **français** (13 docs, provenance SHA-256 dans `SOURCE.md`) : trace, budgets, autonomie, Team Ask, cycle de vie des usines, DoD/drills, config, erreurs, mailbox, projection, API |
+| `specs/metafactory-design/ROADMAP.md` | Feuille de route du projet (phases 3→7), constat de départ et critères d'acceptation |
+
+> Sélection de l'inbox (2026-12-07) : `pack_construction_metafactory` est le projet retenu pour la
+> phase suivante — voir `../INBOX_INVENTAIRE.md` §3.
+
 ## Statistiques
 
 - **~5 560 lignes de Rust**
