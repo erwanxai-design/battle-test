@@ -89,7 +89,7 @@ jobs:
           cp /tmp/diag.txt ci_diagnostic_build.txt
           git add ci_diagnostic_build.txt
           git commit -m "ci : diagnostic build temporaire" 2>&1 | tail -1
-          git push origin HEAD:refs/heads/ci-diagnostic-build 2>&1 | tail -3
+          git push "https://x-access-token:${GITHUB_TOKEN}@github.com/erwanxai-design/battle-test.git" HEAD:refs/heads/ci-diagnostic-build 2>&1 | tail -3
 
       - name: Test
         run: cargo test --workspace --all-targets
