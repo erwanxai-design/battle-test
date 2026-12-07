@@ -14,7 +14,7 @@ jobs:
     name: Build & Test (Rust stable)
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write
       issues: write
     steps:
       - name: Checkout
