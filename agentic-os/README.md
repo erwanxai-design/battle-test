@@ -49,6 +49,9 @@ et *out-the-loop engineering*.
 | `arenas`           | Niveau 2 : démos intégrées    | build 3                |
 | `arenas_evo`       | Niveau 2 : logique pure testée| build 1 (fusion 2A/2B/2C) |
 | `topology-contract`| Contrat déclaratif (topologie)| build 2                |
+| `trace`            | Élément ① RSI : journal + index + replay (D5) | pack metafactory |
+| `rsi`              | Éléments ②③④⑤ : reward, feedback, évaluateurs, sandbox | pack metafactory |
+| `control`          | Politiques C1/C3/C4/B1 : budgets, autonomie, Team Ask, usines | pack metafactory (Phase 3) |
 
 ### Spécifications et feuille de route
 
@@ -63,8 +66,8 @@ et *out-the-loop engineering*.
 
 ## Statistiques
 
-- **~5 560 lignes de Rust**
-- **97 tests unitaires**
+- **~5 560 lignes de Rust** (hors `trace`, `rsi`, `control`)
+- **97 tests unitaires** (arènes + kernel) + **111 tests** `trace`/`rsi`/`control`
 - **7 bins exécutables** (`axiom`, `kernel`, `agentic-crystallize`, `agentic-meta`,
   `agentic-red-blue`, `agentic-speciation`, `arenas` + 3 démos `arenas_evo`)
 - **6 crates** dans un workspace unifié
@@ -135,6 +138,9 @@ cargo run -p arenas -- --speciation
 cargo run -p arenas_evo --bin tournament_demo
 cargo run -p arenas_evo --bin speciation_demo
 cargo run -p arenas_evo --bin red_blue_demo
+
+# Politiques de contrôle (C1/C3/C4/B1) : budgets, autonomie, Team Ask, usines
+cargo run -p control --bin meta-control
 ```
 
 ## Variables d'environnement

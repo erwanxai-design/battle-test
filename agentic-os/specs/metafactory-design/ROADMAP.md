@@ -45,7 +45,7 @@ Chaque incrément suit la même boucle :
 
 ## 3. Phases
 
-### Phase 3 — `control` : budgets, autonomie, Team Ask, cycle de vie *(cette branche)*
+### Phase 3 — `control` : budgets, autonomie, Team Ask, cycle de vie *(livrée — cette branche)*
 
 | Livrable | Design | Critères d'acceptation (extraits du DoD) |
 |---|---|---|
@@ -55,6 +55,29 @@ Chaque incrément suit la même boucle :
 | Crate `control::factory` | B1 | 5 états MINTED/RUNNING/PAUSED/RETIRED/FAILED ; interdits testés (pas de DELETE dur, RETIRED→RUNNING impossible, MINTED→RUNNING sans `configure` refusé) ; registre = projection du journal |
 | `control::index` (contrat D5) | A1/D5 | Index **100 % reconstruisible** : drop + rebuild = mêmes réponses ; ligne tronquée ignorée + warning ; chaîne cassée détectée ; tables au schéma §5 (en mémoire, backend SQLite en Phase 5) |
 | Bin `meta-control` | — | Démonstration bout-en-bout : une tâche dépasse 100 % ⇒ la séquence exacte `budget.exhausted → level.change → decision.asked → task.blocked` est écrite dans un journal |
+
+**État Phase 3 (livré) :**
+
+| Livrable | Module | Tests | Statut |
+|---|---|---|---|
+| 5 comptes + précédence 6 couches + ledger + fail-closed 80/100 % | `control::budget` | 15 | ✅ |
+| matrice 9×5 + promotions calculables + dégradations + pin | `control::autonomy` | 17 | ✅ |
+| 10 déclencheurs + Ask (options/effets, default=stop) + ledger + SLA/digest | `control::ask` | 11 | ✅ |
+| 5 états + 3 interdits + registre dérivé + retire tombstone | `control::factory` | 8 | ✅ |
+| fenêtre glissante 14 j sans dépendance | `control::window` | 5 | ✅ |
+| lecture tolérante + rapport de chaîne + rebuild (D5) | `trace::replay`, `TraceIndex::rebuild_from_file` | 9 | ✅ |
+| démonstration bout-en-bout + preuve JSON | `control` bin `meta-control` | 1 run | ✅ |
+| README du crate (contrat, usage, limites) | `control/README.md` | — | ✅ |
+
+**Divergences assumées vs le design** (à documenter au corpus, cf. SOURCE.md règle 4) :
+
+1. **A1 « write-claimed »** : le design laisse la proposition en file ; la matrice la
+   code en `Deny` **dans la cible** (la file de proposition n'est pas ce crate — même
+   sémantique, support différent). `tests::a0_lecture_seule` verrouille le comportement.
+2. **Expiration d'Ask** : décidée par le propriétaire à `2 × SLA` ; le tracker ne
+   l'anticipe pas (sinon une relance et une expiration pourraient sortir au même tick).
+3. **Budget de session** : la session consomme ses parents (`factory:day`, etc.) —
+   un dispatch coûte à l'usine, conformément à §4 du design.
 
 **Hors périmètre de la Phase 3 :** HTTP/MCP (Phase 4), mailbox transport (Phase 5), projection/backport
 (Phase 6), golden tasks P0–P4 (Phase 7 — elles exigent un moteur d'exécution).

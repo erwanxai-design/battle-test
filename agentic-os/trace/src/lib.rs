@@ -21,10 +21,12 @@ pub mod events;
 pub mod index;
 pub mod invariants;
 pub mod journal;
+pub mod replay;
 pub mod scorer;
 
-pub use envelope::{Actor, BudgetSnapshot, EventEnvelope};
+pub use envelope::{days_from_civil, Actor, BudgetSnapshot, EventEnvelope};
 pub use events::{EventKind, EventPrefix};
 pub use index::TraceIndex;
 pub use journal::TraceJournal;
+pub use replay::{load_str, load_tolerant, verify_chain_report, ChainReport, LoadIssue, LoadReport, TolerantLoad};
 pub use scorer::{Scorer, TraceScore, TraceScorer};

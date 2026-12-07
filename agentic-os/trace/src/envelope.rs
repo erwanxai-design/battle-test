@@ -131,6 +131,21 @@ pub fn now_iso() -> String {
     format!("{:04}-{:02}-{:02}T{:02}:{:02}:{:02}Z", y, mo, d, h, m, s)
 }
 
+/// Convertit une date civile (année, mois, jour) en nombre de jours depuis
+/// 1970-01-01 (variante inverse de l'algorithme de Howard Hinnant).
+///
+/// Utilisée par la fenêtre glissante de promotion (`design_autonomie.md` §4) :
+/// comparer des dates `YYYY-MM-DD` sans dépendance `chrono`.
+pub fn days_from_civil(y: i64, m: u64, d: u64) -> u64 {
+    let y = if m <= 2 { y - 1 } else { y };
+    let era = if y >= 0 { y } else { y - 399 } / 400;
+    let yoe = (y - era * 400) as u64; // [0, 399]
+    let mp = if m > 2 { m - 3 } else { m + 9 }; // [0, 11]
+    let doy = (153 * mp + 2) / 5 + d - 1; // [0, 365]
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy; // [0, 146096]
+    (era * 146097 + doe as i64 - 719468) as u64
+}
+
 /// Convertit un nombre de jours depuis 1970-01-01 en (year, month, day).
 /// Algorithme de Howard Hinnant — nécessite le décalage d'époque `+ 719468`
 /// (conversion des jours depuis 1970-01-01 vers l'ère de l'algorithme,
@@ -185,5 +200,31 @@ mod tests {
         assert_eq!(ts.len(), 20);
         // format YYYY-MM-DDTHH:MM:SSZ
         assert!(ts.starts_with("20"));
+    }
+}
+
+#[cfg(test)]
+mod tests_dates {
+    use super::*;
+
+    /// Vecteurs de référence calculés indépendamment (Python `date`) :
+    /// 1970-01-01 → 0 · 2000-01-01 → 10957 · 2026-12-07 → 20794.
+    #[test]
+    fn days_from_civil_vecteurs() {
+        assert_eq!(days_from_civil(1970, 1, 1), 0);
+        assert_eq!(days_from_civil(2000, 1, 1), 10957);
+        assert_eq!(days_from_civil(2026, 12, 7), 20794);
+        assert_eq!(days_from_civil(2026, 11, 23), 20780);
+        assert_eq!(days_from_civil(2026, 12, 31), 20818);
+        assert_eq!(days_from_civil(1970, 3, 1), 59);
+    }
+
+    /// L'aller-retour jours ↔ date civile est l'identité.
+    #[test]
+    fn aller_retour_civil_days() {
+        for day in [0u64, 59, 10957, 20780, 20794, 20818, 30000] {
+            let (y, m, d) = civil_from_days(day);
+            assert_eq!(days_from_civil(y as i64, m, d), day, "jour {day} → {y}-{m}-{d}");
+        }
     }
 }
