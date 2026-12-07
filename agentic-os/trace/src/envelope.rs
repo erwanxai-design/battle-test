@@ -48,7 +48,7 @@ pub struct Actor {
 }
 
 /// Instant du budget (C4) au moment de l'événement.
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct BudgetSnapshot {
     pub task_spent_usd: f64,
     pub remaining_pct: u8,
