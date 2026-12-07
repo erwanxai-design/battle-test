@@ -204,11 +204,17 @@ mod tests {
         let path = dir.join("journal.jsonl");
 
         let mut j = TraceJournal::open(&path).unwrap();
-        let r1 = j.record("tour", &actor(), "task.done", serde_json::json!({}), "same", budget()).unwrap();
-        let r2 = j.record("tour", &actor(), "task.done", serde_json::json!({}), "same", budget()).unwrap();
+        let r1 = j
+            .record("tour", &actor(), "task.done", serde_json::json!({}), "same", budget())
+            .unwrap()
+            .is_some();
+        let r2 = j
+            .record("tour", &actor(), "task.done", serde_json::json!({}), "same", budget())
+            .unwrap()
+            .is_some();
 
-        assert!(r1.is_some());
-        assert!(r2.is_none()); // déduplication
+        assert!(r1);
+        assert!(!r2); // déduplication
         assert_eq!(j.len(), 1);
     }
 

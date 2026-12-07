@@ -133,7 +133,7 @@ mod tests {
     fn index_reconstruit_budget_levels() {
         let b = BudgetSnapshot { task_spent_usd: 0.1, remaining_pct: 90 };
         let entries = vec![
-            env("sys.boot", "k1", b),
+            env("sys.boot", "k1", b.clone()),
             env("budget.line", "k2", BudgetSnapshot { task_spent_usd: 0.1, remaining_pct: 90 }),
             env("budget.line", "k3", BudgetSnapshot { task_spent_usd: 0.2, remaining_pct: 70 }),
             EventEnvelope::new(

@@ -6,7 +6,7 @@
 use crate::envelope::{Actor, BudgetSnapshot, EventEnvelope};
 use crate::index::TraceIndex;
 use crate::journal::TraceJournal;
-use crate::scorer::TraceScorer;
+use crate::scorer::{Scorer, TraceScorer};
 
 fn actor() -> Actor {
     Actor {

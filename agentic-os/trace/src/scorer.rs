@@ -98,7 +98,7 @@ impl Scorer for TraceScorer {
             0.0
         };
 
-        let score = 0.30 * chain_intact as f64
+        let score = 0.30 * if chain_intact { 1.0 } else { 0.0 }
             + 0.40 * success_rate
             + 0.20 * cost_score
             + 0.10 * density;
