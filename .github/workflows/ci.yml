@@ -13,9 +13,6 @@ jobs:
   build-and-test:
     name: Build & Test (Rust stable)
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      issues: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -39,57 +36,12 @@ jobs:
         working-directory: agentic-os
 
       - name: Clippy (lints, non bloquant)
-        run: |
-          CARGO_TERM_COLOR=never cargo clippy --workspace --all-targets 2>&1 | tee /tmp/clippy_output.txt
-          # Ne pas faire échouer la pipeline ici : le log est capturé pour diagnostic.
-          exit 0
+        run: cargo clippy --workspace --all-targets
         working-directory: agentic-os
-
-      - name: Report clippy errors (diagnostic temporaire)
-        if: always()
-        run: |
-          if [ -f /tmp/clippy_output.txt ]; then
-            ERRS=$(grep -aE "error(\[|:)" /tmp/clippy_output.txt | head -40)
-            if [ -n "$ERRS" ]; then
-              python3 -c "import json; print(json.dumps({'body': '### Diagnostic Clippy\n\n' + 'text\n' + open('/tmp/clippy_output.txt').read()[:6000]}))" > /tmp/comment.json
-              curl -sS -X POST \
-                -H "Authorization: Bearer ${GITHUB_TOKEN}" \
-                -H "Accept: application/vnd.github+json" \
-                https://api.github.com/repos/erwanxai-design/battle-test/issues/3/comments \
-                -d @/tmp/comment.json
-            fi
-          fi
 
       - name: Build
-        run: |
-          CARGO_TERM_COLOR=never cargo build --workspace --all-targets 2>&1 | tee /tmp/build_output.txt
-          exit ${PIPESTATUS[0]}
+        run: cargo build --workspace --all-targets
         working-directory: agentic-os
-
-      - name: Report build errors (diagnostic temporaire)
-        if: always()
-        run: |
-          {
-            echo "### Diagnostic build"
-            echo "--- curl test response ---"
-            cat /tmp/curl_resp1.txt 2>&1
-            echo "--- ls /tmp ---"
-            ls -la /tmp/ 2>&1 | head -10
-            echo "--- wc build_output ---"
-            wc -c /tmp/build_output.txt 2>&1
-            echo "--- head build_output ---"
-            head -c 3000 /tmp/build_output.txt 2>&1
-          } > /tmp/diag.txt
-          # Méthode 1 : commentaire PR via gh.
-          gh pr comment --body "$(cat /tmp/diag.txt)" 2>&1 | tail -5 || true
-          # Méthode 2 : push du diagnostic sur une branche temporaire dédiée.
-          cd "$GITHUB_WORKSPACE"
-          git config user.name "ci-diagnostic"
-          git config user.email "ci-diagnostic@users.noreply.github.com"
-          cp /tmp/diag.txt ci_diagnostic_build.txt
-          git add ci_diagnostic_build.txt
-          git commit -m "ci : diagnostic build temporaire" 2>&1 | tail -1
-          git push "https://x-access-token:${GITHUB_TOKEN}@github.com/erwanxai-design/battle-test.git" HEAD:refs/heads/ci-diagnostic-build 2>&1 | tail -3
 
       - name: Test
         run: cargo test --workspace --all-targets
