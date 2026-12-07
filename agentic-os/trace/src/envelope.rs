@@ -111,7 +111,8 @@ pub fn hash_of(line: &str, salt: &str) -> String {
     h.update(line.as_bytes());
     h.update(salt.as_bytes());
     let out = h.finalize();
-    format!("{:x}", out)
+    // GenericArray<u8, U32> n'implémente pas LowerHex → conversion hex explicite.
+    out.iter().map(|b| format!("{:02x}", b)).collect()
 }
 
 /// Timestamp ISO-8601 (UTC, secondes).

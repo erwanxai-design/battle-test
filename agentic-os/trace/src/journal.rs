@@ -95,9 +95,8 @@ impl TraceJournal {
         }
 
         self.written.push(env);
-        // Met à jour last_hash via le hash calculé.
-        // (compute_last_hash recalcule sur la dernière enveloppe.)
-        let _ = hash;
+        // Met à jour last_hash via le hash calculé (cache cohérent avec la chaîne).
+        self.last_hash = hash;
 
         Ok(self.written.last())
     }
