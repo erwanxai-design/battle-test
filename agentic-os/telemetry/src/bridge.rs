@@ -101,7 +101,9 @@ mod tests {
         }
     }
 
-    impl<S> Layer<S> for Counter
+    // Implémenté sur `Arc<Counter>` (et non `Counter`) : `Subscriber::with`
+    // exige un layer `Send + Sync + 'static` clonable, et `Arc<Counter>` l'est.
+    impl<S> Layer<S> for Arc<Counter>
     where
         S: Subscriber + for<'a> LookupSpan<'a>,
     {
