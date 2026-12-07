@@ -9,7 +9,7 @@
 //! par processus). [`build_subscriber`] est exposé pour les tests et les
 //! contextes qui veulent un subscriber local.
 
-use opentelemetry_appender_tracing::OpenTelemetryTracingBridge;
+use opentelemetry_appender_tracing::layer::OpenTelemetryTracingBridge;
 use opentelemetry_sdk::logs::{LogExporter, SdkLoggerProvider};
 use tracing_subscriber::prelude::*;
 use tracing_subscriber::Registry;

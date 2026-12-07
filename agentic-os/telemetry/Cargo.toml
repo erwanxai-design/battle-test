@@ -12,3 +12,7 @@ tracing-subscriber = { version = "0.3", features = ["registry", "std", "fmt"] }
 opentelemetry_sdk = { version = "0.33", features = ["logs"] }
 opentelemetry-appender-tracing = "0.33"
 opentelemetry-stdout = { version = "0.33", features = ["logs"] }
+
+[dev-dependencies]
+serde_json = "1"
+opentelemetry_sdk = { version = "0.33", features = ["logs", "testing"] }

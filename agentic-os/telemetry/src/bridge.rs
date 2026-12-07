@@ -47,7 +47,6 @@ pub fn emit_envelope(env: &EventEnvelope) {
 pub fn journal_span(env: &EventEnvelope) -> tracing::Span {
     info_span!(
         "journal.envelope",
-        target: "agentic_os::telemetry::bridge",
         id = %env.id,
         event = %env.event,
         machine = %env.machine,
@@ -64,6 +63,7 @@ mod tests {
     use tracing::subscriber::with_default;
     use tracing::Subscriber;
     use tracing_subscriber::layer::Context;
+    use tracing_subscriber::prelude::*;
     use tracing_subscriber::registry::LookupSpan;
     use tracing_subscriber::Layer;
 
@@ -79,8 +79,10 @@ mod tests {
     {
         fn on_event(&self, event: &tracing::Event<'_>, _ctx: Context<'_, S>) {
             self.count.fetch_add(1, Ordering::SeqCst);
-            if let Some(m) = event.fields().get("message") {
-                self.messages.lock().unwrap().push(m.to_string());
+            if let Some(field) = event.fields().find("message") {
+                if let Some(m) = field.value() {
+                    self.messages.lock().unwrap().push(m.to_string());
+                }
             }
         }
     }
