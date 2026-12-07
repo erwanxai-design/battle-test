@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "arena/**"]
+  pull_request:
+    branches: [main]
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build-and-test:
+    name: Build & Test (Rust stable)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain (stable)
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo registry & build artifacts
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: rust-${{ runner.os }}-${{ hashFiles('**/Cargo.lock', '**/Cargo.toml') }}
+          restore-keys: |
+            rust-${{ runner.os }}-
+
+      - name: Generate lockfile
+        run: cargo generate-lockfile
+        working-directory: agentic-os
+
+      - name: Format check
+        run: cargo fmt --all -- --check
+        working-directory: agentic-os
+
+      - name: Clippy (lints)
+        run: cargo clippy --workspace --all-targets -- -D warnings
+        working-directory: agentic-os
+
+      - name: Build
+        run: cargo build --workspace --all-targets
+        working-directory: agentic-os
+
+      - name: Test
+        run: cargo test --workspace --all-targets
+        working-directory: agentic-os
