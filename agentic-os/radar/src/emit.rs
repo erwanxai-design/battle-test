@@ -176,7 +176,7 @@ mod tests {
     use super::*;
     use crate::candidate::Watchlist;
     use crate::rank::to_ticket;
-    use crate::source::{SensorKind, Signal, StaticSensor};
+    use crate::source::{Sensor, SensorKind, Signal, StaticSensor};
     use crate::sweep::{Radar, RadarConfig};
 
 
