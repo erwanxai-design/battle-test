@@ -1,0 +1,12 @@
+[package]
+name = "rsi"
+version = "0.1.0"
+edition = "2021"
+description = "Méta-boucle RSI (Data Flywheel) — éléments ②③④⑤ : reward, feedback, evaluators, sandbox. Assemblée autour du journal trace/ (élément ①)."
+license = "MIT"
+
+[dependencies]
+trace = { path = "../trace" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
