@@ -69,24 +69,26 @@ jobs:
       - name: Report build errors (diagnostic temporaire)
         if: always()
         run: |
-          {
-            echo "### Diagnostic build"
-            echo "--- ls /tmp ---"
-            ls -la /tmp/ 2>&1 | head -20
-            echo "--- wc /tmp/build_output.txt ---"
-            wc -c /tmp/build_output.txt 2>&1
-            echo "--- cat /tmp/build_output.txt ---"
-            head -c 4000 /tmp/build_output.txt 2>&1
-          } > /tmp/diag.txt
-          python3 -c "import json; print(json.dumps({'body': open('/tmp/diag.txt').read()}))" > /tmp/comment.json
+          # Test POST avec body minimal (isole token vs body).
           RESP=$(curl -sS -w "\nHTTP_CODE:%{http_code}" -X POST \
             -H "Authorization: Bearer ${GITHUB_TOKEN}" \
             -H "Accept: application/vnd.github+json" \
             https://api.github.com/repos/erwanxai-design/battle-test/issues/3/comments \
-            -d @/tmp/comment.json)
+            -d '{"body":"test diagnostic minimal"}')
           echo "$RESP" > /tmp/curl_resp1.txt
-          # Deuxième POST : publie la réponse du premier (garanti visible).
-          python3 -c "import json; print(json.dumps({'body': '### Diagnostic build (réponse curl)\n\n```\n' + open('/tmp/curl_resp1.txt').read() + '\n```'}))" > /tmp/comment2.json
+          # POST2 : publie la réponse du test + le diagnostic.
+          {
+            echo "### Diagnostic build"
+            echo "--- curl test response ---"
+            cat /tmp/curl_resp1.txt
+            echo "--- ls /tmp ---"
+            ls -la /tmp/ 2>&1 | head -10
+            echo "--- wc build_output ---"
+            wc -c /tmp/build_output.txt 2>&1
+            echo "--- head build_output ---"
+            head -c 2000 /tmp/build_output.txt 2>&1
+          } > /tmp/diag.txt
+          python3 -c "import json; print(json.dumps({'body': open('/tmp/diag.txt').read()}))" > /tmp/comment2.json
           curl -sS -X POST \
             -H "Authorization: Bearer ${GITHUB_TOKEN}" \
             -H "Accept: application/vnd.github+json" \
