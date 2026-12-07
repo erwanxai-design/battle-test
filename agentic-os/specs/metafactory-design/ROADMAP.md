@@ -87,7 +87,7 @@ Chaque incrément suit la même boucle :
 
 ### Phase 4 — `radar` + API
 
-**Livré (crate `radar`, 89 tests)** — le moteur de perception §2 du plan RSI :
+**Livré (crate `radar`, 98 tests)** — le moteur de perception §2 du plan RSI :
 
 | Livrable | Module | Tests | Statut |
 |---|---|---|---|
@@ -102,6 +102,7 @@ Chaque incrément suit la même boucle :
 | **loop-watcher** issues radar → auto-run + plafond + préséance humaine | `radar::loop_watcher` | 8 | ✅ |
 | boucle complète + vue radar (HMI) + cron sans tempête | `radar::pipeline` | 10 | ✅ |
 | `ticket.filed` / `radar.swept` idempotents dans `trace` | `radar::emit`, `trace::events` | 6 | ✅ |
+| API publique + garde anti-régression du compteur | `radar/tests/suite.rs` | 9 | ✅ |
 | démonstration bout-en-bout (4 capteurs dont 1 KO, preuve d'idempotence) | `radar` bin `meta-radar` | 1 run | ✅ |
 
 **Reste de la phase (non livré)** : capteurs réseau réels (GitHub search/trending, HN,

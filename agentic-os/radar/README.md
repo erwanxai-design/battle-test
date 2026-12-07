@@ -95,7 +95,8 @@ grille cron) et rejoue le dernier sweep pour prouver l'idempotence.
 
 ## Tests
 
-89 tests déterministes (`cargo test -p radar`), sans réseau ni horloge murale :
+**98 tests** déterministes (`cargo test -p radar`), sans réseau ni horloge
+murale : 89 tests unitaires et 9 tests d'intégration (`tests/suite.rs`).
 
 | Fichier | n | Ce qui est verrouillé |
 |---|---|---|
@@ -110,8 +111,21 @@ grille cron) et rejoue le dernier sweep pour prouver l'idempotence.
 | `pipeline.rs` | 10 | boucle complète signal→route, rejeu, reliquat routé, vue HMI, cron sans tempête |
 | `emit.rs` | 5 | `ticket.filed` unique, `radar.swept`, reprise après crash, erreur d'écriture remontée |
 | `source.rs` | 5 | 9 capteurs, domaines non-outils, URL GitHub, inbox JSONL tolérant |
+| `tests/suite.rs` | 9 | API publique seule : compteur anti-régression, contrat, boucle, cron, émission disque |
 
-Compteur global (workspace) : 113 (Phase 3) + 89 + 1 (`trace::events::kinds_radar`) = **203**.
+Compteur global (convention Phase 3, crates du plan) : control 60 · trace 27
+(26 + `kinds_radar`) · rsi 27 · **radar 98** = **212**.
+
+La garde `le_nombre_de_tests_unitaire_ne_baisse_pas` recompte les `#[test]`
+dans `src/` et échoue si le crate descend sous 89 : un test supprimé par
+inadvertance casse la CI.
+
+## Preuve d'exécution
+
+CI GitHub (`cargo build/test --workspace`, Rust stable) **verte** sur le commit
+`fix(radar): import du trait Sensor dans les tests de emit` — run
+[47906721885](https://github.com/erwanxai-design/battle-test/actions/runs/47906721885) :
+Clippy ✅, Build ✅, Test ✅.
 
 ## Limites assumées
 
