@@ -582,7 +582,12 @@ impl AutonomyPolicy {
         MATRIX[self.effective() as usize][class as usize]
     }
 
-    /// Une promotion est-elle possible **depuis ce niveau effectif** ?
+    /// Un niveau cible est-il atteignable depuis ce niveau effectif ?
+    ///
+    /// Vrai si la cible est **supérieure** au niveau effectif **et** ne dépasse
+    /// pas le plafond (règle du design : « une usine ne monte jamais au-dessus
+    /// de son plafond »). Une cible inférieure est une **dégradation**, pas une
+    /// promotion : elle ne passe pas par cette fonction.
     pub fn can_be_promoted(&self, claimed: Level) -> bool {
         claimed > self.effective() && claimed <= self.ceiling
     }
@@ -723,8 +728,10 @@ mod tests {
         p.budget_explicit = true;
         p.ceiling = Level::A2;
         assert_eq!(p.effective(), Level::A2);
+        // Une cible au-delà du plafond est refusée ; aucune promotion n'est
+        // possible au-dessus d'A2 puisque le niveau effectif est déjà au plafond.
         assert!(!p.can_be_promoted(Level::A3));
-        assert!(p.can_be_promoted(Level::A1));
+        assert!(!p.can_be_promoted(Level::A2));
     }
 
     #[test]
