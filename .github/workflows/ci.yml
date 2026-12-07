@@ -69,31 +69,23 @@ jobs:
       - name: Report build errors (diagnostic temporaire)
         if: always()
         run: |
-          # Test POST avec body minimal (isole token vs body).
-          RESP=$(curl -sS -w "\nHTTP_CODE:%{http_code}" -X POST \
-            -H "Authorization: Bearer ${GITHUB_TOKEN}" \
-            -H "Accept: application/vnd.github+json" \
-            https://api.github.com/repos/erwanxai-design/battle-test/issues/3/comments \
-            -d '{"body":"test diagnostic minimal"}')
-          echo "$RESP" > /tmp/curl_resp1.txt
-          # POST2 : publie la réponse du test + le diagnostic.
           {
             echo "### Diagnostic build"
             echo "--- curl test response ---"
-            cat /tmp/curl_resp1.txt
+            cat /tmp/curl_resp1.txt 2>&1
             echo "--- ls /tmp ---"
             ls -la /tmp/ 2>&1 | head -10
             echo "--- wc build_output ---"
             wc -c /tmp/build_output.txt 2>&1
             echo "--- head build_output ---"
-            head -c 2000 /tmp/build_output.txt 2>&1
-          } > /tmp/diag.txt
-          python3 -c "import json; print(json.dumps({'body': open('/tmp/diag.txt').read()}))" > /tmp/comment2.json
-          curl -sS -X POST \
-            -H "Authorization: Bearer ${GITHUB_TOKEN}" \
-            -H "Accept: application/vnd.github+json" \
-            https://api.github.com/repos/erwanxai-design/battle-test/issues/3/comments \
-            -d @/tmp/comment2.json
+            head -c 3000 /tmp/build_output.txt 2>&1
+          } > ci_diagnostic_build.txt
+          cd "$GITHUB_WORKSPACE"
+          git config user.name "ci-diagnostic"
+          git config user.email "ci-diagnostic@users.noreply.github.com"
+          git add ci_diagnostic_build.txt
+          git commit -m "ci : diagnostic build temporaire" 2>&1 | tail -1
+          git push "https://x-access-token:${GITHUB_TOKEN}@github.com/erwanxai-design/battle-test.git" HEAD:arena/d21944ce-battle-test 2>&1 | tail -2
 
       - name: Test
         run: cargo test --workspace --all-targets
