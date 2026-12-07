@@ -21,10 +21,12 @@
 #   - Méta     : boucle unificatrice conditionnelle (build2)
 #   - Control  : politiques C1/C3/C4/B1 du corpus specs/metafactory-design
 #                (budgets, autonomie, Team Ask, cycle de vie des usines)
+#   - Radar    : moteur de perception P2 (capteurs → candidats → tickets typés,
+#                5 modules : dispatcher, cron-sweeper, router, intake, loop-watcher)
 # ============================================================================
 
 [workspace]
-members = ["axiom", "kernel", "arenas", "arenas_evo", "trace", "rsi", "telemetry", "control", "contracts/topology"]
+members = ["axiom", "kernel", "arenas", "arenas_evo", "trace", "rsi", "telemetry", "control", "radar", "contracts/topology"]
 resolver = "2"
 
 [workspace.package]

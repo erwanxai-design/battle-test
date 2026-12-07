@@ -1,0 +1,17 @@
+[package]
+name = "radar"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+description = "RADAR proactif (Phase 4) — capteurs → candidats → déduplication → tri → tickets typés, avec les 5 modules du corpus (dispatcher, cron-sweeper, router, intake, loop-watcher)"
+license = "MIT"
+
+[dependencies]
+trace = { path = "../trace" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+
+[[bin]]
+name = "meta-radar"
+path = "src/bin/meta_radar.rs"

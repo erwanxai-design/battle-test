@@ -86,9 +86,33 @@ Chaque incrément suit la même boucle :
 (`cargo build/test --workspace`, Rust stable) ; un échec de compilation est corrigé au tour suivant.
 
 ### Phase 4 — `radar` + API
-Ingestion des sources (opendevindex #5 comme moteur de scoring, funnel ASF #4 comme contrat 5 ports),
-`/v1/status`, `/v1/factories`, `/v1/jury/run`, 4 serveurs MCP / 14 tools. La spec 15 routes devient
-exécutable ; le harnais `engines/book/benchmarks/evals/` fournit les premiers golden tasks.
+
+**Livré (crate `radar`, 98 tests)** — le moteur de perception §2 du plan RSI :
+
+| Livrable | Module | Tests | Statut |
+|---|---|---|---|
+| capteurs injectables + 9 sources du corpus + inbox JSONL tolérant | `radar::source` | 5 | ✅ |
+| clé canonique + dédup multi-sources + filtrage domaines non-outils | `radar::candidate` | 9 | ✅ |
+| priorité bornée `[0,10]` + classification `/bug` `/chore` `/feature` `/research` | `radar::rank` | 10 | ✅ |
+| sweep ↔ tickets typés + `pending`/`mark_routed` + plafond sans perte | `radar::sweep` | 9 | ✅ |
+| **dispatcher** 20 s + budget de sweeps + premier tick immédiat | `radar::dispatcher` | 5 | ✅ |
+| **cron-sweeper** news/drop-zones/github + pas de tempête de rattrapage | `radar::cron` | 7 | ✅ |
+| **router** Jira → projet + gelé/saturé/rodage + refus motivés | `radar::router` | 10 | ✅ |
+| **intake** issue → spec + critères extraits + commande obligatoire | `radar::intake` | 11 | ✅ |
+| **loop-watcher** issues radar → auto-run + plafond + préséance humaine | `radar::loop_watcher` | 8 | ✅ |
+| boucle complète + vue radar (HMI) + cron sans tempête | `radar::pipeline` | 10 | ✅ |
+| `ticket.filed` / `radar.swept` idempotents dans `trace` | `radar::emit`, `trace::events` | 6 | ✅ |
+| API publique + garde anti-régression du compteur | `radar/tests/suite.rs` | 9 | ✅ |
+| démonstration bout-en-bout (4 capteurs dont 1 KO, preuve d'idempotence) | `radar` bin `meta-radar` | 1 run | ✅ |
+
+**Reste de la phase (non livré)** : capteurs réseau réels (GitHub search/trending, HN,
+RSS), persistance/rebuild de la watchlist, `/v1/status`, `/v1/factories`, `/v1/jury/run`,
+4 serveurs MCP / 14 tools. La spec 15 routes devient exécutable ; le harnais
+`engines/book/benchmarks/evals/` fournit les premiers golden tasks.
+
+**Hors périmètre :** aucun capteur ne fait d'I/O réseau ; le trait `Sensor` est le
+point d'injection. Le KPI « latence ticket→run < 60 s » appartient au Kernel (le RADAR
+dépose le ticket dans le même tour que la découverte).
 
 ### Phase 5 — exécution durable
 Prefect (#3) comme premier backend de scheduler derrière le kernel ; drills C8 §3 : crash mid-task,

@@ -60,6 +60,7 @@ mod tests {
     use serde_json::json;
     use std::sync::atomic::{AtomicUsize, Ordering};
     use std::sync::{Arc, Mutex};
+    use tracing::field::{Field, Visit};
     use tracing::subscriber::with_default;
     use tracing::Subscriber;
     use tracing_subscriber::layer::Context;
@@ -68,9 +69,43 @@ mod tests {
     use tracing_subscriber::Layer;
 
     /// Layer test : compte les events et capture les champs « message ».
+    ///
+    /// `Clone` est requis par `Subscriber::with` (le layer est déplacé dans le
+    /// subscriber) ; les compteurs vivent donc derrière des `Arc`, ce qui
+    /// laisse le test lire l'état après coup. L'implémentation de `Layer` porte
+    /// sur `Counter` (type local) — l'implémenter sur `Arc<Counter>` violerait
+    /// la règle d'orphan (`E0210`).
+    #[derive(Clone)]
     struct Counter {
-        count: AtomicUsize,
-        messages: Mutex<Vec<String>>,
+        count: Arc<AtomicUsize>,
+        messages: Arc<Mutex<Vec<String>>>,
+    }
+
+    impl Counter {
+        fn new() -> Self {
+            Counter {
+                count: Arc::new(AtomicUsize::new(0)),
+                messages: Arc::new(Mutex::new(Vec::new())),
+            }
+        }
+    }
+
+    /// `Visit` du champ `message` d'un event (`tracing::field::Field` n'expose
+    /// pas de getter : c'est le contrat `Visit` qui lit les valeurs).
+    struct MessageVisitor<'a>(&'a mut Option<String>);
+
+    impl Visit for MessageVisitor<'_> {
+        fn record_str(&mut self, field: &Field, value: &str) {
+            if field.name() == "message" {
+                *self.0 = Some(value.to_string());
+            }
+        }
+
+        fn record_debug(&mut self, field: &Field, value: &dyn std::fmt::Debug) {
+            if field.name() == "message" {
+                *self.0 = Some(format!("{value:?}"));
+            }
+        }
     }
 
     impl<S> Layer<S> for Counter
@@ -79,10 +114,10 @@ mod tests {
     {
         fn on_event(&self, event: &tracing::Event<'_>, _ctx: Context<'_, S>) {
             self.count.fetch_add(1, Ordering::SeqCst);
-            if let Some(field) = event.fields().find("message") {
-                if let Some(m) = field.value() {
-                    self.messages.lock().unwrap().push(m.to_string());
-                }
+            let mut message = None;
+            event.record(&mut MessageVisitor(&mut message));
+            if let Some(m) = message {
+                self.messages.lock().unwrap().push(m);
             }
         }
     }
@@ -107,11 +142,11 @@ mod tests {
 
     #[test]
     fn emit_envelope_emet_un_event_structuré() {
-        let counter = Arc::new(Counter {
-            count: AtomicUsize::new(0),
-            messages: Mutex::new(Vec::new()),
+        let counter = Counter::new();
+        let subscriber = tracing_subscriber::registry().with(Counter {
+            count: counter.count.clone(),
+            messages: counter.messages.clone(),
         });
-        let subscriber = tracing_subscriber::registry().with(counter.clone());
         with_default(subscriber, || {
             emit_envelope(&sample_env());
         });
@@ -123,11 +158,11 @@ mod tests {
 
     #[test]
     fn journal_span_cree_un_span() {
-        let counter = Arc::new(Counter {
-            count: AtomicUsize::new(0),
-            messages: Mutex::new(Vec::new()),
+        let counter = Counter::new();
+        let subscriber = tracing_subscriber::registry().with(Counter {
+            count: counter.count.clone(),
+            messages: counter.messages.clone(),
         });
-        let subscriber = tracing_subscriber::registry().with(counter.clone());
         with_default(subscriber, || {
             let span = journal_span(&sample_env());
             // Un event émis à l'intérieur du span doit être capturé.
@@ -141,11 +176,11 @@ mod tests {
 
     #[test]
     fn emit_envelope_ne_panique_sur_evenement_vide() {
-        let counter = Arc::new(Counter {
-            count: AtomicUsize::new(0),
-            messages: Mutex::new(Vec::new()),
+        let counter = Counter::new();
+        let subscriber = tracing_subscriber::registry().with(Counter {
+            count: counter.count.clone(),
+            messages: counter.messages.clone(),
         });
-        let subscriber = tracing_subscriber::registry().with(counter.clone());
         with_default(subscriber, || {
             let env = EventEnvelope::new(
                 "m",
