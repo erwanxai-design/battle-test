@@ -35,16 +35,18 @@ pub fn emit_envelope(env: &EventEnvelope) {
 /// Crée un **span** `tracing` nommé d'après l'événement de l'enveloppe.
 ///
 /// À utiliser comme instrument de portée :
-//! ```ignore
-//! let span = journal_span(&env);
-//! let _enter = span.enter();
-//! // ... opération liée à cette ligne du journal ...
-//! ```
+///
+/// ```ignore
+/// let span = journal_span(&env);
+/// let _enter = span.enter();
+/// // ... opération liée à cette ligne du journal ...
+/// ```
+///
 /// Le span est joignable à des spans parents (contexte distribué) via
 /// OpenTelemetry, et ses events seront hérités.
 pub fn journal_span(env: &EventEnvelope) -> tracing::Span {
     info_span!(
-        name: "journal.envelope",
+        "journal.envelope",
         target: "agentic_os::telemetry::bridge",
         id = %env.id,
         event = %env.event,
