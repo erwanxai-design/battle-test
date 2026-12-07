@@ -36,7 +36,19 @@ jobs:
         working-directory: agentic-os
 
       - name: Clippy (lints, non bloquant)
-        run: cargo clippy --workspace --all-targets
+        # Les erreurs de compilation sont publiées en annotations GitHub
+        # (fichier:ligne), visibles via l'API même quand les logs bruts de
+        # l'artefact sont indisponibles.
+        run: |
+          set +e
+          cargo clippy --workspace --all-targets --message-format=short 2>&1 | tee /tmp/clippy.log
+          status="${PIPESTATUS[0]}"
+          if [ "$status" -ne 0 ]; then
+            echo "::error::cargo clippy a échoué (code $status)"
+            grep -E "^[^ ]+\.rs:[0-9]+:[0-9]+: (error|warning)" /tmp/clippy.log | head -40 | while IFS= read -r line; do echo "::error::$line"; done
+            grep -E "^error" /tmp/clippy.log | head -20 | while IFS= read -r line; do echo "::error::$line"; done
+          fi
+          exit "$status"
         working-directory: agentic-os
 
       - name: Build
