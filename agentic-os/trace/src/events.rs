@@ -78,6 +78,11 @@ pub enum EventKind {
     LeaseReleased,
     SysBoot,
     SysDoctorOk,
+    /// RADAR : un sweep du moteur de perception s'est terminé (P2, `radar`).
+    RadarSwept,
+    /// RADAR : un ticket a été émis vers le kernel (issue typée `/chore`, `/bug`,
+    /// `/feature`, `/research` — `spec_meta_systeme_plan.md` §2).
+    TicketFiled,
     /// Variante générique (suffixe libre) pour l'extensibilité.
     Other(String),
 }
@@ -100,6 +105,7 @@ impl EventKind {
             EventKind::MailboxSent | EventKind::MailboxDelivered => EventPrefix::Mailbox,
             EventKind::LeaseAcquired | EventKind::LeaseReleased => EventPrefix::Lease,
             EventKind::SysBoot | EventKind::SysDoctorOk => EventPrefix::Sys,
+            EventKind::RadarSwept | EventKind::TicketFiled => EventPrefix::Sys,
             EventKind::Other(p) => match p.split('.').next().unwrap_or("") {
                 "task" => EventPrefix::Task,
                 "claim" => EventPrefix::Claim,
@@ -141,6 +147,8 @@ impl EventKind {
             EventKind::LeaseReleased => "lease.released",
             EventKind::SysBoot => "sys.boot",
             EventKind::SysDoctorOk => "sys.doctor.ok",
+            EventKind::RadarSwept => "radar.swept",
+            EventKind::TicketFiled => "ticket.filed",
             EventKind::Other(s) => s.as_str(),
         }
     }
@@ -167,5 +175,15 @@ mod tests {
         assert_eq!(EventKind::ReceiptWritten.prefix(), EventPrefix::Receipt);
         assert_eq!(EventKind::SysBoot.as_str(), "sys.boot");
         assert_eq!(EventKind::LessonWritten.as_str(), "lesson.written");
+    }
+
+    #[test]
+    fn kinds_radar() {
+        // Les deux kinds du moteur de perception (Phase 4).
+        assert_eq!(EventKind::RadarSwept.as_str(), "radar.swept");
+        assert_eq!(EventKind::TicketFiled.as_str(), "ticket.filed");
+        assert_eq!(EventKind::RadarSwept.prefix(), EventPrefix::Sys);
+        assert_eq!(EventKind::TicketFiled.prefix(), EventPrefix::Sys);
+        assert_eq!(EventKind::RadarSwept.to_string(), "radar.swept");
     }
 }

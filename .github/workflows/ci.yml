@@ -36,7 +36,25 @@ jobs:
         working-directory: agentic-os
 
       - name: Clippy (lints, non bloquant)
-        run: cargo clippy --workspace --all-targets
+        # Les erreurs de compilation sont publiées en annotations GitHub
+        # (fichier:ligne + message), visibles via l'API même quand les logs
+        # bruts de l'artefact sont indisponibles.
+        run: |
+          set +e
+          cargo clippy --workspace --all-targets --message-format=json > /tmp/clippy.json 2>/tmp/clippy.err
+          status=$?
+          if [ "$status" -ne 0 ]; then
+            echo "::error::cargo clippy a echoue (code $status)"
+            jq -r 'select(.reason=="compiler-message")
+                   | .message
+                   | select(.level=="error")
+                   | "::error file=\(.spans[0].file_name // "?"),line=\(.spans[0].line_start // 1)::\(.message)"
+                  ' /tmp/clippy.json 2>/dev/null | head -40
+            jq -r 'select(.reason=="compiler-message") | .message.message' /tmp/clippy.json 2>/dev/null | sort -u | head -30
+            head -c 1200 /tmp/clippy.err | tr '\n' ' '
+            echo
+            exit "$status"
+          fi
         working-directory: agentic-os
 
       - name: Build
@@ -44,5 +62,20 @@ jobs:
         working-directory: agentic-os
 
       - name: Test
-        run: cargo test --workspace --all-targets
+        # Les échecs sont publiés en annotations GitHub (visibles via l'API
+        # même quand les logs bruts de l'artefact sont indisponibles).
+        run: |
+          set +e
+          cargo test --workspace --all-targets 2>&1 | tee /tmp/test.log
+          status="${PIPESTATUS[0]}"
+          if [ "$status" -ne 0 ]; then
+            echo "::error::cargo test a échoué (code $status)"
+            # 1. les tests nommés en échec
+            grep -E "^test .* FAILED$|^    [a-z0-9_:]+$" /tmp/test.log | head -30 | while IFS= read -r line; do echo "::error::$line"; done
+            # 2. les paniques et assertions
+            grep -E "panicked at|assertion .* failed|left: |right: " /tmp/test.log | head -40 | while IFS= read -r line; do echo "::error::$line"; done
+            # 3. le détail des échecs dans le log du step
+            awk '/^failures:$/{flag=1} flag{print}' /tmp/test.log | head -120
+            exit "$status"
+          fi
         working-directory: agentic-os
