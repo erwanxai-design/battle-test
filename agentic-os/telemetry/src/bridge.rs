@@ -69,17 +69,24 @@ mod tests {
     use tracing_subscriber::Layer;
 
     /// Layer test : compte les events et capture les champs « message ».
+    ///
+    /// `Clone` est requis par `Subscriber::with` (le layer est déplacé dans le
+    /// subscriber) ; les compteurs vivent donc derrière des `Arc`, ce qui
+    /// laisse le test lire l'état après coup. L'implémentation de `Layer` porte
+    /// sur `Counter` (type local) — l'implémenter sur `Arc<Counter>` violerait
+    /// la règle d'orphan (`E0210`).
+    #[derive(Clone)]
     struct Counter {
-        count: AtomicUsize,
-        messages: Mutex<Vec<String>>,
+        count: Arc<AtomicUsize>,
+        messages: Arc<Mutex<Vec<String>>>,
     }
 
     impl Counter {
-        fn new() -> Arc<Self> {
-            Arc::new(Counter {
-                count: AtomicUsize::new(0),
-                messages: Mutex::new(Vec::new()),
-            })
+        fn new() -> Self {
+            Counter {
+                count: Arc::new(AtomicUsize::new(0)),
+                messages: Arc::new(Mutex::new(Vec::new())),
+            }
         }
     }
 
@@ -101,9 +108,7 @@ mod tests {
         }
     }
 
-    // Implémenté sur `Arc<Counter>` (et non `Counter`) : `Subscriber::with`
-    // exige un layer `Send + Sync + 'static` clonable, et `Arc<Counter>` l'est.
-    impl<S> Layer<S> for Arc<Counter>
+    impl<S> Layer<S> for Counter
     where
         S: Subscriber + for<'a> LookupSpan<'a>,
     {
@@ -138,7 +143,10 @@ mod tests {
     #[test]
     fn emit_envelope_emet_un_event_structuré() {
         let counter = Counter::new();
-        let subscriber = tracing_subscriber::registry().with(counter.clone());
+        let subscriber = tracing_subscriber::registry().with(Counter {
+            count: counter.count.clone(),
+            messages: counter.messages.clone(),
+        });
         with_default(subscriber, || {
             emit_envelope(&sample_env());
         });
@@ -151,7 +159,10 @@ mod tests {
     #[test]
     fn journal_span_cree_un_span() {
         let counter = Counter::new();
-        let subscriber = tracing_subscriber::registry().with(counter.clone());
+        let subscriber = tracing_subscriber::registry().with(Counter {
+            count: counter.count.clone(),
+            messages: counter.messages.clone(),
+        });
         with_default(subscriber, || {
             let span = journal_span(&sample_env());
             // Un event émis à l'intérieur du span doit être capturé.
@@ -166,7 +177,10 @@ mod tests {
     #[test]
     fn emit_envelope_ne_panique_sur_evenement_vide() {
         let counter = Counter::new();
-        let subscriber = tracing_subscriber::registry().with(counter.clone());
+        let subscriber = tracing_subscriber::registry().with(Counter {
+            count: counter.count.clone(),
+            messages: counter.messages.clone(),
+        });
         with_default(subscriber, || {
             let env = EventEnvelope::new(
                 "m",
