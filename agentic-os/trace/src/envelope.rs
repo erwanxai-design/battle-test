@@ -132,8 +132,11 @@ pub fn now_iso() -> String {
 }
 
 /// Convertit un nombre de jours depuis 1970-01-01 en (year, month, day).
+/// Algorithme de Howard Hinnant — nécessite le décalage d'époque `+ 719468`
+/// (conversion des jours depuis 1970-01-01 vers l'ère de l'algorithme,
+/// jours depuis 0000-03-01) ; son absence fausserait l'année (~0057 au lieu de 20xx).
 fn civil_from_days(z: u64) -> (u64, u64, u64) {
-    let z = z as i64;
+    let z = z as i64 + 719468;
     let era = if z >= 0 { z } else { z - 146096 } / 146097;
     let doe = (z - era * 146097) as u64;
     let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365;
