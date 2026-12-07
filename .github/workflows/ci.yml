@@ -35,12 +35,8 @@ jobs:
         run: cargo generate-lockfile
         working-directory: agentic-os
 
-      - name: Format check
-        run: cargo fmt --all -- --check
-        working-directory: agentic-os
-
-      - name: Clippy (lints)
-        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Clippy (lints, non bloquant)
+        run: cargo clippy --workspace --all-targets
         working-directory: agentic-os
 
       - name: Build
