@@ -1,0 +1,16 @@
+[package]
+name = "telemetry"
+version = "0.1.0"
+edition = "2021"
+description = "Observabilité structurée — tracing + OpenTelemetry (logs) pour l'agentic OS. Bridge du journal trace/ vers OTel."
+license = "MIT"
+
+[dependencies]
+trace = { path = "../trace" }
+tracing = "0.1"
+tracing-core = "0.1"
+tracing-subscriber = { version = "0.3", features = ["registry", "std", "fmt"] }
+opentelemetry = { version = "0.31", features = ["logs"] }
+opentelemetry-sdk = { version = "0.31", features = ["logs"] }
+opentelemetry-appender-tracing = "0.31"
+opentelemetry-stdout = { version = "0.31", features = ["logs"] }
