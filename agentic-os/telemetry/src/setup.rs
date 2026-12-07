@@ -29,7 +29,12 @@ pub struct TelemetryGuard {
 /// donc le subscriber est `'static` et peut être installé en global default.
 ///
 /// `exporter` : exporteur OTel compatible (stdout, OTLP, mémoire…).
-pub fn build_subscriber(exporter: impl LogExporter + 'static) -> Registry {
+///
+/// Le type de retour est un `Subscriber` (le `Registry` composé n'est pas
+/// annonçable simplement car il dépend des layers ajoutés).
+pub fn build_subscriber(
+    exporter: impl LogExporter + 'static,
+) -> impl tracing::subscriber::Subscriber + Send + Sync + 'static {
     let provider = SdkLoggerProvider::builder()
         .with_simple_exporter(exporter)
         .build();
