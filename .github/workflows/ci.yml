@@ -84,9 +84,14 @@ jobs:
             -H "Accept: application/vnd.github+json" \
             https://api.github.com/repos/erwanxai-design/battle-test/issues/3/comments \
             -d @/tmp/comment.json)
-          echo "--- curl response ---"
-          echo "$RESP" >> /tmp/diag.txt
-          echo "$RESP" > /tmp/curl_resp.txt
+          echo "$RESP" > /tmp/curl_resp1.txt
+          # Deuxième POST : publie la réponse du premier (garanti visible).
+          python3 -c "import json; print(json.dumps({'body': '### Diagnostic build (réponse curl)\n\n```\n' + open('/tmp/curl_resp1.txt').read() + '\n```'}))" > /tmp/comment2.json
+          curl -sS -X POST \
+            -H "Authorization: Bearer ${GITHUB_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            https://api.github.com/repos/erwanxai-design/battle-test/issues/3/comments \
+            -d @/tmp/comment2.json
 
       - name: Test
         run: cargo test --workspace --all-targets
