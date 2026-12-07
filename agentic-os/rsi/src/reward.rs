@@ -258,10 +258,10 @@ mod tests {
     fn composite_succeurs_eleve() {
         let r = RewardRegistry::canonical(RewardWeights::default());
         let m = RewardMetrics { successes: 10, failures: 0, cost_usd: 0.5, lessons: 5 };
-        // succès = 1.0, efficience = 0.5, learning = 5/11 ≈ 0.45
-        // composite = (0.5*1 + 0.3*0.5 + 0.2*0.45) = 0.5+0.15+0.09 = 0.74
+        // succès = 1.0, efficience = 1 - 0.05 = 0.95, learning = 5/11 ≈ 0.45
+        // composite = 0.5*1.0 + 0.3*0.95 + 0.2*0.45 ≈ 0.876
         let s = r.composite(&m);
-        assert!(s > 0.70 && s < 0.80, "composite = {s}");
+        assert!(s > 0.85 && s < 0.90, "composite = {s}");
     }
 
     #[test]
