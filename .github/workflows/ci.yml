@@ -37,7 +37,7 @@ jobs:
 
       - name: Clippy (lints, non bloquant)
         run: |
-          cargo clippy --workspace --all-targets 2>&1 | tee /tmp/clippy_output.txt
+          CARGO_TERM_COLOR=never cargo clippy --workspace --all-targets 2>&1 | tee /tmp/clippy_output.txt
           # Ne pas faire échouer la pipeline ici : le log est capturé pour diagnostic.
           exit 0
         working-directory: agentic-os
@@ -46,7 +46,7 @@ jobs:
         if: always()
         run: |
           if [ -f /tmp/clippy_output.txt ]; then
-            ERRS=$(grep -E "^error(\[|:)" /tmp/clippy_output.txt | head -40)
+            ERRS=$(grep -aE "error(\[|:)" /tmp/clippy_output.txt | head -40)
             if [ -n "$ERRS" ]; then
               gh pr comment 3 --repo erwanxai-design/battle-test --body "### Diagnostic Clippy (run temporaire)
 
