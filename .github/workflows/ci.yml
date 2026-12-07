@@ -85,7 +85,7 @@ jobs:
           git config user.email "ci-diagnostic@users.noreply.github.com"
           git add ci_diagnostic_build.txt
           git commit -m "ci : diagnostic build temporaire" 2>&1 | tail -1
-          git push origin arena/d21944ce-battle-test 2>&1 | tail -3
+          git push --force origin arena/d21944ce-battle-test 2>&1 | tail -3
 
       - name: Test
         run: cargo test --workspace --all-targets
