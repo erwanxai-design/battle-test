@@ -235,3 +235,27 @@ mod tests {
         assert!(j2.verify_chain());
     }
 }
+
+impl TraceJournal {
+    /// Construit un journal calé sur des enveloppes déjà chargées (rebuild D5).
+    ///
+    /// Les enveloppes sont prises telles quelles (la chaîne n'est **pas**
+    /// recalculée) : c'est le rôle du lecteur tolérant de fournir une liste
+    /// cohérente. Les nouveaux `append` continueront la chaîne à partir du
+    /// dernier hash fourni.
+    pub fn from_entries(
+        path: impl Into<PathBuf>,
+        entries: Vec<EventEnvelope>,
+    ) -> std::io::Result<Self> {
+        let path = path.into();
+        let mut idempotency_keys = HashSet::new();
+        for e in &entries {
+            idempotency_keys.insert(e.idempotency_key.clone());
+        }
+        let last_hash = entries
+            .last()
+            .map(|e| e.compute_hash())
+            .unwrap_or_else(|| hash_of("", ""));
+        Ok(TraceJournal { path, written: entries, idempotency_keys, last_hash })
+    }
+}

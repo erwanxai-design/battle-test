@@ -89,6 +89,17 @@ impl TraceIndex {
         Self::from_envelopes(journal.entries())
     }
 
+    /// **Rebuild D5** : reconstruit l'index en relisant le fichier avec le
+    /// lecteur tolérant (lignes tronquées ignorées, doublons dédupliqués).
+    ///
+    /// C'est le chemin `doctor --rebuild` du design : la vérité est le
+    /// journal, l'index n'est qu'un cache — s'il ment, on le régénère.
+    pub fn rebuild_from_file(path: impl AsRef<std::path::Path>) -> std::io::Result<(Self, crate::replay::TolerantLoad)> {
+        let load = crate::replay::load_tolerant(path, true)?;
+        let index = Self::from_envelopes(&load.entries);
+        Ok((index, load))
+    }
+
     /// Nombre d'événements d'un préfixe.
     pub fn count_prefix(&self, prefix: EventPrefix) -> usize {
         self.by_prefix.get(&prefix).copied().unwrap_or(0)
