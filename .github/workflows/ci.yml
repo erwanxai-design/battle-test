@@ -48,11 +48,12 @@ jobs:
           if [ -f /tmp/clippy_output.txt ]; then
             ERRS=$(grep -aE "error(\[|:)" /tmp/clippy_output.txt | head -40)
             if [ -n "$ERRS" ]; then
-              gh pr comment 3 --repo erwanxai-design/battle-test --body "### Diagnostic Clippy (run temporaire)
-
-                \`\`\`text
-                ${ERRS}
-                \`\`\`"
+              python3 -c "import json; print(json.dumps({'body': '### Diagnostic Clippy\n\n' + 'text\n' + open('/tmp/clippy_output.txt').read()[:6000]}))" > /tmp/comment.json
+              curl -sS -X POST \
+                -H "Authorization: Bearer ${GITHUB_TOKEN}" \
+                -H "Accept: application/vnd.github+json" \
+                https://api.github.com/repos/erwanxai-design/battle-test/issues/3/comments \
+                -d @/tmp/comment.json
             fi
           fi
 
