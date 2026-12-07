@@ -24,7 +24,7 @@
 # ============================================================================
 
 [workspace]
-members = ["axiom", "kernel", "arenas", "arenas_evo", "trace", "rsi", "control", "contracts/topology"]
+members = ["axiom", "kernel", "arenas", "arenas_evo", "trace", "rsi", "telemetry", "control", "contracts/topology"]
 resolver = "2"
 
 [workspace.package]
