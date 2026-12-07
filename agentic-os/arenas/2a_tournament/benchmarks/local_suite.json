@@ -1,0 +1,11 @@
+{
+  "name": "local_tournament_v1",
+  "version": 1,
+  "tasks": [
+    {"id": "upper-ascii", "input": {"op": "upper", "text": "agentic os"}, "expected": "AGENTIC OS"},
+    {"id": "upper-unicode", "input": {"op": "upper", "text": "été"}, "expected": "ÉTÉ"},
+    {"id": "sum-signed", "input": {"op": "sum", "numbers": [7, -2, 0, 4]}, "expected": 9},
+    {"id": "sum-empty", "input": {"op": "sum", "numbers": []}, "expected": 0},
+    {"id": "sort-values", "input": {"op": "sort", "numbers": [5, -1, 5, 0]}, "expected": [-1, 0, 5, 5]}
+  ]
+}

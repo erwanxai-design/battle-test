@@ -1,0 +1,5 @@
+[
+  {"id":"react_py","harness_type":"ReAct (Python)","profile":{"success_cap":0.95,"token_per_diff":8000.0,"latency_base":3000.0,"latency_per_diff":2000.0}},
+  {"id":"swarm_ts","harness_type":"Swarm (TypeScript)","profile":{"success_cap":0.85,"token_per_diff":4000.0,"latency_base":1500.0,"latency_per_diff":1000.0}},
+  {"id":"actor_elixir","harness_type":"Actor (Elixir)","profile":{"success_cap":0.99,"token_per_diff":6000.0,"latency_base":800.0,"latency_per_diff":600.0}}
+]

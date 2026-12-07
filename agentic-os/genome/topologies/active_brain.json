@@ -1,0 +1,115 @@
+{
+  "name": "active_brain",
+  "version": 2,
+  "description": "Graphe cognitif actif du Harness (Bloc 3). Muté par la Spéciation (Niveau 2B), jamais par l'Axiome.",
+  "nodes": [
+    {
+      "id": "entry",
+      "type": "entry",
+      "budget_tokens": 0,
+      "desc": "Point d'entrée : la requête de l'utilisateur entre ici."
+    },
+    {
+      "id": "classifier",
+      "type": "classifier",
+      "budget_tokens": 400,
+      "desc": "Routeur de tâches : classe la requête (code / recherche / rédaction / critique)."
+    },
+    {
+      "id": "fan_out",
+      "type": "fan_out",
+      "budget_tokens": 200,
+      "desc": "Distribue le travail vers les nœuds spécialisés en parallèle."
+    },
+    {
+      "id": "code_worker",
+      "type": "skill_worker",
+      "budget_tokens": 2500,
+      "desc": "Spécialiste génération de code. Skills: code_gen, test_gen."
+    },
+    {
+      "id": "research_worker",
+      "type": "skill_worker",
+      "budget_tokens": 2500,
+      "desc": "Spécialiste recherche Web. Skills: web_search, summarize."
+    },
+    {
+      "id": "critique_worker",
+      "type": "skill_worker",
+      "budget_tokens": 1500,
+      "desc": "Spécialiste critique et correction. Skills: style_check, fact_check."
+    },
+    {
+      "id": "llm_judge",
+      "type": "llm_judge",
+      "budget_tokens": 600,
+      "desc": "Juge de qualité interne : note la sortie avant envoi à l'utilisateur."
+    },
+    {
+      "id": "merge",
+      "type": "merge",
+      "budget_tokens": 300,
+      "desc": "Fusionne les sorties parallèles en une réponse cohérente."
+    },
+    {
+      "id": "exit",
+      "type": "exit",
+      "budget_tokens": 0,
+      "desc": "Sortie : réponse finale signée par l'Axiome."
+    },
+    {
+      "id": "cache_code_worker",
+      "type": "cache",
+      "budget_tokens": 50,
+      "desc": "Cache des résultats de code_worker"
+    }
+  ],
+  "edges": [
+    {
+      "from": "entry",
+      "to": "classifier"
+    },
+    {
+      "from": "classifier",
+      "to": "fan_out"
+    },
+    {
+      "from": "fan_out",
+      "to": "research_worker"
+    },
+    {
+      "from": "fan_out",
+      "to": "critique_worker"
+    },
+    {
+      "from": "code_worker",
+      "to": "merge"
+    },
+    {
+      "from": "research_worker",
+      "to": "merge"
+    },
+    {
+      "from": "critique_worker",
+      "to": "merge"
+    },
+    {
+      "from": "merge",
+      "to": "llm_judge"
+    },
+    {
+      "from": "llm_judge",
+      "to": "exit"
+    },
+    {
+      "from": "fan_out",
+      "to": "cache_code_worker"
+    },
+    {
+      "from": "cache_code_worker",
+      "to": "code_worker"
+    }
+  ],
+  "global_budget_tokens": 12000,
+  "max_concurrent_workers": 3
+}

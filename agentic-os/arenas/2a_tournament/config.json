@@ -1,0 +1,5 @@
+{
+  "schema": "kernel.tournament.v1",
+  "budget": {"mock_units": 192, "calls": 24, "wall_ms": 9000},
+  "candidates": ["direct", "verify"]
+}
