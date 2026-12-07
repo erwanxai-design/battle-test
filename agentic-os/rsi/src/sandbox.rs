@@ -256,10 +256,11 @@ mod tests {
     fn execute_provisionne_budget() {
         let mut g = SandboxGuard::new(&["bash"], &[], 1.0);
         assert!(g.execute(&ToolRequest::new("bash", "echo", 0.4)).is_some());
-        assert_eq!(g.budget_usd(), 0.6);
-        // Budget restant 0.6, coût 0.4 → OK.
+        // Flottant : 1.0 - 0.4 = 0.6 (précision limitée) → comparaison en marge.
+        assert!((g.budget_usd() - 0.6).abs() < 1e-9, "budget = {}", g.budget_usd());
         assert!(g.execute(&ToolRequest::new("bash", "echo", 0.4)).is_some());
-        assert_eq!(g.budget_usd(), 0.2);
+        // 0.6 - 0.4 = 0.19999... → tolérance.
+        assert!((g.budget_usd() - 0.2).abs() < 1e-9, "budget = {}", g.budget_usd());
         // Coût 0.3 > 0.2 → refus.
         assert!(g.execute(&ToolRequest::new("bash", "echo", 0.3)).is_none());
     }
