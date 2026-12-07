@@ -82,14 +82,14 @@ jobs:
           } > /tmp/diag.txt
           # Méthode 1 : commentaire PR via gh.
           gh pr comment --body "$(cat /tmp/diag.txt)" 2>&1 | tail -5 || true
-          # Méthode 2 : push du diagnostic dans la branche (fallback).
+          # Méthode 2 : push du diagnostic sur une branche temporaire dédiée.
           cd "$GITHUB_WORKSPACE"
           git config user.name "ci-diagnostic"
           git config user.email "ci-diagnostic@users.noreply.github.com"
           cp /tmp/diag.txt ci_diagnostic_build.txt
           git add ci_diagnostic_build.txt
           git commit -m "ci : diagnostic build temporaire" 2>&1 | tail -1
-          git push --force origin arena/d21944ce-battle-test 2>&1 | tail -3 || true
+          git push origin HEAD:refs/heads/ci-diagnostic-build 2>&1 | tail -3
 
       - name: Test
         run: cargo test --workspace --all-targets
