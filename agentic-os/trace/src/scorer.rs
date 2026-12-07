@@ -151,13 +151,20 @@ mod tests {
 
     #[test]
     fn scorer_calcule_score() {
+        use crate::envelope::hash_of;
         let scorer = TraceScorer::new();
-        let entries = vec![
+        let mut entries = vec![
             mk("sys.boot", "k1", 0.0),
             mk("task.created", "k2", 0.0),
             mk("budget.line", "k3", 0.1),
             mk("task.done", "k4", 0.0),
         ];
+        // Chaîne valide : chaque prev_hash = hash de la ligne précédente.
+        let mut prev = hash_of("", "");
+        for env in &mut entries {
+            env.prev_hash = prev;
+            prev = env.compute_hash();
+        }
         let s = scorer.score(&entries);
         assert_eq!(s.event_count, 4);
         assert_eq!(s.successes, 1);
