@@ -92,13 +92,31 @@ externes, #12 sera laissé **hors dépôt** (données personnelles).
 ### 🔜 Prochaines phases prévues (dans l'ordre)
 | Phase | Contenu | Pack source |
 |---|---|---|
-| **3 (cette branche)** | Matérialiser les **politiques** du corpus META dans `agentic-os` : crate `control` (budgets 5 comptes, autonomie A0→A4 × 9 classes, Team Ask/ledger, cycle de vie usines) + contrat de persistance `trace-index` (journal→index reconstruisible, conformément à D5) | #1 |
+| **3 (cette branche)** ✅ | Matérialiser les **politiques** du corpus META dans `agentic-os` : crate `control` (budgets 5 comptes, autonomie A0→A4 × 9 classes, Team Ask/ledger, cycle de vie usines) + contrat de persistance `trace-index` (journal→index reconstruisible, conformément à D5) — **livré, CI verte** | #1 |
 | 4 | Le **RADAR** : ingestion sources → watchlist → classification → tickets, en s'appuyant sur le moteur OpenDevIndex (scoring déterministe) et le funnel ASF (5 ports) | #5 + #4 |
 | 5 | L'**exécution durable** : Prefect (2 pools, retries, cache) comme premier backend de scheduler derrière le kernel, avec preuve de reprise après crash | #3 |
 | 6 | La **boucle agentique réelle** : skills → workflows → review, inspirée de tinyfactory, branchée sur les preuves `axiom` + `trace` | #6 + #8 |
 | 7 | La **doctrine** : intégrer les 12 vérifications d'erwanxai-2027 dans les golden tasks (pas de sur-promesse, preuves falsifiables) | #2 |
 
 ---
+
+## 3.1 État de la Phase 3 (livrée)
+
+Le crate **`control`** (5 modules, 60 tests) implémente les politiques du corpus :
+
+| Politique | Design | Preuve |
+|---|---|---|
+| Budgets 5 comptes, précédence, fail-closed 80/100 %, chorégraphie de dépassement | C4 | `control::budget` (14 tests) |
+| Matrice 9 classes × 5 niveaux, budget ⇒ A2, promotions/dégradations, pin humain | C1 | `control::autonomy` (17 tests) |
+| 10 déclencheurs fermés, Ask default=stop, ledger, SLA/relance/digest | C3 | `control::ask` (15 tests) |
+| 5 états d'usine, 3 interdits, registre dérivé, retire tombstone | B1 | `control::factory` (8 tests) |
+| Fenêtre glissante 14 jours sans dépendance | C1 §4 | `control::window` (5 tests) |
+| Lecture tolérante, rapport de chaîne, rebuild (`doctor --rebuild`) | D5 | `trace::replay` (8 tests) |
+
+Démonstration bout-en-bout : `cargo run -p control --bin meta-control`
+(rapport JSON conservé dans `agentic-os/control/evidence/`).
+La CI GitHub compile et teste l'espace de travail complet à chaque push (annotations
+factorisées en cas d'échec).
 
 ## 4. Règles de lecture du corpus
 

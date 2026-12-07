@@ -56,16 +56,16 @@ Chaque incrément suit la même boucle :
 | `control::index` (contrat D5) | A1/D5 | Index **100 % reconstruisible** : drop + rebuild = mêmes réponses ; ligne tronquée ignorée + warning ; chaîne cassée détectée ; tables au schéma §5 (en mémoire, backend SQLite en Phase 5) |
 | Bin `meta-control` | — | Démonstration bout-en-bout : une tâche dépasse 100 % ⇒ la séquence exacte `budget.exhausted → level.change → decision.asked → task.blocked` est écrite dans un journal |
 
-**État Phase 3 (livré) :**
+**État Phase 3 (livré — CI GitHub verte, build + tests + clippy) :**
 
 | Livrable | Module | Tests | Statut |
 |---|---|---|---|
-| 5 comptes + précédence 6 couches + ledger + fail-closed 80/100 % | `control::budget` | 15 | ✅ |
+| 5 comptes + précédence 6 couches + ledger + fail-closed 80/100 % | `control::budget` | 14 | ✅ |
 | matrice 9×5 + promotions calculables + dégradations + pin | `control::autonomy` | 17 | ✅ |
-| 10 déclencheurs + Ask (options/effets, default=stop) + ledger + SLA/digest | `control::ask` | 11 | ✅ |
+| 10 déclencheurs + Ask (options/effets, default=stop) + ledger + SLA/digest | `control::ask` | 15 | ✅ |
 | 5 états + 3 interdits + registre dérivé + retire tombstone | `control::factory` | 8 | ✅ |
 | fenêtre glissante 14 j sans dépendance | `control::window` | 5 | ✅ |
-| lecture tolérante + rapport de chaîne + rebuild (D5) | `trace::replay`, `TraceIndex::rebuild_from_file` | 9 | ✅ |
+| lecture tolérante + rapport de chaîne + rebuild (D5) | `trace::replay`, `TraceIndex::rebuild_from_file` | 8 | ✅ |
 | démonstration bout-en-bout + preuve JSON | `control` bin `meta-control` | 1 run | ✅ |
 | README du crate (contrat, usage, limites) | `control/README.md` | — | ✅ |
 

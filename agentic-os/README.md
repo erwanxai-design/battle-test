@@ -67,7 +67,7 @@ et *out-the-loop engineering*.
 ## Statistiques
 
 - **~5 560 lignes de Rust** (hors `trace`, `rsi`, `control`)
-- **97 tests unitaires** (arènes + kernel) + **111 tests** `trace`/`rsi`/`control`
+- **97 tests unitaires** (arènes + kernel) + **113 tests** `trace`/`rsi`/`control`
 - **7 bins exécutables** (`axiom`, `kernel`, `agentic-crystallize`, `agentic-meta`,
   `agentic-red-blue`, `agentic-speciation`, `arenas` + 3 démos `arenas_evo`)
 - **6 crates** dans un workspace unifié

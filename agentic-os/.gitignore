@@ -1,0 +1,6 @@
+# Artefacts d'exécution des binaires de démonstration
+# (le journal de la trace est un état vivant : exporté, jamais committé —
+# invariant 4 de design_trace.md)
+control/evidence/*.jsonl
+target/
+Cargo.lock.bak
