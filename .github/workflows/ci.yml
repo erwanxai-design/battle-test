@@ -44,5 +44,20 @@ jobs:
         working-directory: agentic-os
 
       - name: Test
-        run: cargo test --workspace --all-targets
+        # Les échecs sont publiés en annotations GitHub (visibles via l'API
+        # même quand les logs bruts de l'artefact sont indisponibles).
+        run: |
+          set +e
+          cargo test --workspace --all-targets 2>&1 | tee /tmp/test.log
+          status="${PIPESTATUS[0]}"
+          if [ "$status" -ne 0 ]; then
+            echo "::error::cargo test a échoué (code $status)"
+            # 1. les tests nommés en échec
+            grep -E "^test .* FAILED$|^    [a-z0-9_:]+$" /tmp/test.log | head -30 | while IFS= read -r line; do echo "::error::$line"; done
+            # 2. les paniques et assertions
+            grep -E "panicked at|assertion .* failed|left: |right: " /tmp/test.log | head -40 | while IFS= read -r line; do echo "::error::$line"; done
+            # 3. le détail des échecs dans le log du step
+            awk '/^failures:$/{flag=1} flag{print}' /tmp/test.log | head -120
+            exit "$status"
+          fi
         working-directory: agentic-os
