@@ -240,7 +240,10 @@ impl std::error::Error for SensorError {}
 ///
 /// C'est aussi le mécanisme de l'`inbox` (dépôt d'agents de recherche) :
 /// les signaux entrent par un fichier, pas par le réseau.
-#[derive(Debug, Clone, Default)]
+///
+/// Pas de `Default` : un capteur doit annoncer sa nature ([`SensorKind`]), sinon
+/// la provenance d'un signal serait mensongère.
+#[derive(Debug, Clone)]
 pub struct StaticSensor {
     pub name: String,
     pub kind: SensorKind,
