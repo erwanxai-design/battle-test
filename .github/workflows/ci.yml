@@ -42,12 +42,19 @@ jobs:
           exit 0
         working-directory: agentic-os
 
-      - name: Upload clippy log (diagnostic temporaire)
+      - name: Report clippy errors (diagnostic temporaire)
         if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: clippy-log
-          path: /tmp/clippy_output.txt
+        run: |
+          if [ -f /tmp/clippy_output.txt ]; then
+            ERRS=$(grep -E "^error(\[|:)" /tmp/clippy_output.txt | head -40)
+            if [ -n "$ERRS" ]; then
+              gh pr comment 3 --repo erwanxai-design/battle-test --body "### Diagnostic Clippy (run temporaire)
+
+\`\`\`text
+${ERRS}
+\`\`\`"
+            fi
+          fi
 
       - name: Build
         run: cargo build --workspace --all-targets
