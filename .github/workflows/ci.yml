@@ -58,8 +58,25 @@ jobs:
           fi
 
       - name: Build
-        run: cargo build --workspace --all-targets
+        run: |
+          CARGO_TERM_COLOR=never cargo build --workspace --all-targets 2>&1 | tee /tmp/build_output.txt
+          exit ${PIPESTATUS[0]}
         working-directory: agentic-os
+
+      - name: Report build errors (diagnostic temporaire)
+        if: always()
+        run: |
+          if [ -f /tmp/build_output.txt ]; then
+            ERRS=$(grep -aE "error(\[|:)" /tmp/build_output.txt | head -40)
+            if [ -n "$ERRS" ]; then
+              python3 -c "import json; print(json.dumps({'body': '### Diagnostic Build\n\n' + 'text\n' + open('/tmp/build_output.txt').read()[:6000]}))" > /tmp/comment.json
+              curl -sS -X POST \
+                -H "Authorization: Bearer ${GITHUB_TOKEN}" \
+                -H "Accept: application/vnd.github+json" \
+                https://api.github.com/repos/erwanxai-design/battle-test/issues/3/comments \
+                -d @/tmp/comment.json
+            fi
+          fi
 
       - name: Test
         run: cargo test --workspace --all-targets
