@@ -13,6 +13,9 @@ jobs:
   build-and-test:
     name: Build & Test (Rust stable)
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -76,11 +79,14 @@ jobs:
             head -c 4000 /tmp/build_output.txt 2>&1
           } > /tmp/diag.txt
           python3 -c "import json; print(json.dumps({'body': open('/tmp/diag.txt').read()}))" > /tmp/comment.json
-          curl -sS -X POST \
+          RESP=$(curl -sS -w "\nHTTP_CODE:%{http_code}" -X POST \
             -H "Authorization: Bearer ${GITHUB_TOKEN}" \
             -H "Accept: application/vnd.github+json" \
             https://api.github.com/repos/erwanxai-design/battle-test/issues/3/comments \
-            -d @/tmp/comment.json
+            -d @/tmp/comment.json)
+          echo "--- curl response ---"
+          echo "$RESP" >> /tmp/diag.txt
+          echo "$RESP" > /tmp/curl_resp.txt
 
       - name: Test
         run: cargo test --workspace --all-targets
