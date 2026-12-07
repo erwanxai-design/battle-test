@@ -19,10 +19,12 @@
 #   - Arenas   : logique pure testée (build1 : fitness Pareto, spéciation,
 #                Red/Blue Elo+chaos+archive) + arènes intégrées/confinées (build3)
 #   - Méta     : boucle unificatrice conditionnelle (build2)
+#   - Control  : politiques C1/C3/C4/B1 du corpus specs/metafactory-design
+#                (budgets, autonomie, Team Ask, cycle de vie des usines)
 # ============================================================================
 
 [workspace]
-members = ["axiom", "kernel", "arenas", "arenas_evo", "trace", "rsi", "contracts/topology"]
+members = ["axiom", "kernel", "arenas", "arenas_evo", "trace", "rsi", "control", "contracts/topology"]
 resolver = "2"
 
 [workspace.package]

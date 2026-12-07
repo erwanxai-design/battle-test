@@ -1,0 +1,19 @@
+[package]
+name = "control"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+description = "Politiques de contrôle META (C1 autonomie, C3 Team Ask, C4 budgets, B1 cycle des usines) — pures, déterministes, adossées au journal trace/"
+license = "MIT"
+
+[dependencies]
+trace = { path = "../trace" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+
+[dev-dependencies]
+
+[[bin]]
+name = "meta-control"
+path = "src/bin/meta_control.rs"

@@ -49,11 +49,25 @@ et *out-the-loop engineering*.
 | `arenas`           | Niveau 2 : démos intégrées    | build 3                |
 | `arenas_evo`       | Niveau 2 : logique pure testée| build 1 (fusion 2A/2B/2C) |
 | `topology-contract`| Contrat déclaratif (topologie)| build 2                |
+| `trace`            | Élément ① RSI : journal + index + replay (D5) | pack metafactory |
+| `rsi`              | Éléments ②③④⑤ : reward, feedback, évaluateurs, sandbox | pack metafactory |
+| `control`          | Politiques C1/C3/C4/B1 : budgets, autonomie, Team Ask, usines | pack metafactory (Phase 3) |
+
+### Spécifications et feuille de route
+
+| Dossier | Contenu |
+|---|---|
+| `specs/rsi-5-elements/` | Mission RSI (5 éléments) + 3 designs en **anglais** (miroir EN du pack) |
+| `specs/metafactory-design/` | Corpus de design META en **français** (13 docs, provenance SHA-256 dans `SOURCE.md`) : trace, budgets, autonomie, Team Ask, cycle de vie des usines, DoD/drills, config, erreurs, mailbox, projection, API |
+| `specs/metafactory-design/ROADMAP.md` | Feuille de route du projet (phases 3→7), constat de départ et critères d'acceptation |
+
+> Sélection de l'inbox (2026-12-07) : `pack_construction_metafactory` est le projet retenu pour la
+> phase suivante — voir `../INBOX_INVENTAIRE.md` §3.
 
 ## Statistiques
 
-- **~5 560 lignes de Rust**
-- **97 tests unitaires**
+- **~5 560 lignes de Rust** (hors `trace`, `rsi`, `control`)
+- **97 tests unitaires** (arènes + kernel) + **113 tests** `trace`/`rsi`/`control`
 - **7 bins exécutables** (`axiom`, `kernel`, `agentic-crystallize`, `agentic-meta`,
   `agentic-red-blue`, `agentic-speciation`, `arenas` + 3 démos `arenas_evo`)
 - **6 crates** dans un workspace unifié
@@ -124,6 +138,9 @@ cargo run -p arenas -- --speciation
 cargo run -p arenas_evo --bin tournament_demo
 cargo run -p arenas_evo --bin speciation_demo
 cargo run -p arenas_evo --bin red_blue_demo
+
+# Politiques de contrôle (C1/C3/C4/B1) : budgets, autonomie, Team Ask, usines
+cargo run -p control --bin meta-control
 ```
 
 ## Variables d'environnement
