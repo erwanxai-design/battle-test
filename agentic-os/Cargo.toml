@@ -23,10 +23,11 @@
 #                (budgets, autonomie, Team Ask, cycle de vie des usines)
 #   - Radar    : moteur de perception P2 (capteurs → candidats → tickets typés,
 #                5 modules : dispatcher, cron-sweeper, router, intake, loop-watcher)
+#   - Api      : dorsale HTTP v1 (14 routes du corpus) qui relie trace+control+radar+rsi
 # ============================================================================
 
 [workspace]
-members = ["axiom", "kernel", "arenas", "arenas_evo", "trace", "rsi", "telemetry", "control", "radar", "contracts/topology"]
+members = ["axiom", "kernel", "arenas", "arenas_evo", "trace", "rsi", "telemetry", "control", "radar", "api", "contracts/topology"]
 resolver = "2"
 
 [workspace.package]

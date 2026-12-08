@@ -1,0 +1,24 @@
+[package]
+name = "api"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+description = "API HTTP v1 de l'Agentic OS (Phase 4) — les 15 routes du corpus rendues exécutables : enveloppe unique {ok, value, meta} / {ok:false, warning{code,message,fix}}, agrégats trace+control+radar+rsi, serveur sans dépendance"
+license = "MIT"
+
+[dependencies]
+trace = { path = "../trace" }
+control = { path = "../control" }
+radar = { path = "../radar" }
+rsi = { path = "../rsi" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+
+[lib]
+name = "api"
+path = "src/lib.rs"
+
+[[bin]]
+name = "meta-api"
+path = "src/bin/meta_api.rs"

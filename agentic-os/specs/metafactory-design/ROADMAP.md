@@ -87,7 +87,8 @@ Chaque incrément suit la même boucle :
 
 ### Phase 4 — `radar` + API
 
-**Livré (crate `radar`, 98 tests)** — le moteur de perception §2 du plan RSI :
+**Livré (crates `radar` 98 tests + `api` 59 tests)** — le moteur de perception §2 du
+plan RSI, puis sa dorsale HTTP v1.
 
 | Livrable | Module | Tests | Statut |
 |---|---|---|---|
@@ -105,10 +106,30 @@ Chaque incrément suit la même boucle :
 | API publique + garde anti-régression du compteur | `radar/tests/suite.rs` | 9 | ✅ |
 | démonstration bout-en-bout (4 capteurs dont 1 KO, preuve d'idempotence) | `radar` bin `meta-radar` | 1 run | ✅ |
 
+**Livré (crate `api`, 59 tests)** — les **14 routes HTTP v1** de
+`spec_api_systeme.md` §3, en projections pures des autres crates :
+
+| Livrable | Module | Tests | Statut |
+|---|---|---|---|
+| enveloppe unique `{ok,value,meta}` / `{ok:false,warning{code,message,fix}}` + 10 codes `E_*` | `api::envelope` | 8 | ✅ |
+| serveur stdlib : 1 Mio max, timeout 5 s, thread/connexion, port éphémère | `api::server` | 12 | ✅ |
+| `doctor` (5 checks réels, 503 si un échoue) · `status` (journal+budgets+autonomie+usines+radar+rsi+décisions) | `api::routes` | 22 | ✅ |
+| factories/ports/prompts/jury/receipts/verify/mailbox/openapi (405 ≠ 404, auth avant routage) | `api::routes` | — | ✅ |
+| exécutable `meta-api` (`--journal`, `--addr`, `--token`) | `api/src/bin` | — | ✅ |
+| contrat payload `factory.minted` verrouillé côté route **et** projection | `tests/routes.rs` | 16 | ✅ |
+
+**Correctif de fond trouvé par cette phase** : `trace::replay::validate_envelope`
+lisait le préfixe d'événement par `split('.')`, donc rejetait `radar.swept` et
+`ticket.filed` (événements de préfixe **`sys`**, cf. §4 de `design_trace.md`).
+La ligne était écartée à la relecture → `issues` non vide, chaîne « rompue »,
+`doctor` 503 et `jury` *contested* sur tout journal radar réel. Corrigé par
+`trace::events::is_known_event_name` / `prefix_of`, avec 1 test de taxonomie et
+1 test de bout en bout (`trace::replay`). **29 tests `trace`.**
+
 **Reste de la phase (non livré)** : capteurs réseau réels (GitHub search/trending, HN,
-RSS), persistance/rebuild de la watchlist, `/v1/status`, `/v1/factories`, `/v1/jury/run`,
-4 serveurs MCP / 14 tools. La spec 15 routes devient exécutable ; le harnais
-`engines/book/benchmarks/evals/` fournit les premiers golden tasks.
+RSS), persistance/rebuild de la watchlist, `WS /ws` (spec §6 étape 4), 4 serveurs MCP /
+14 tools. La spec 15 routes est désormais **exécutable** ; reste au harnais
+`engines/book/benchmarks/evals/` à fournir les premiers golden tasks.
 
 **Hors périmètre :** aucun capteur ne fait d'I/O réseau ; le trait `Sensor` est le
 point d'injection. Le KPI « latence ticket→run < 60 s » appartient au Kernel (le RADAR
