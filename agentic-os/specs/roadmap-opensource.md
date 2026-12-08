@@ -24,7 +24,7 @@ Les 6 axes ci-dessous sont les **intégrations open-source à venir**.
 
 ```
 priorité 1 ──► tracing + OTel          ✅ DONE (telemetry/, PR #7)
-priorité 2 ──► Merkle (trace/)         ⬜ À FAIRE
+priorité 2 ──► Merkle (trace/)         ✅ DONE (trace/merkle.rs)
 priorité 3 ──► durable-agent (rsi/)    ⬜ À FAIRE
 priorité 4 ──► Sandlock (axiom/)       ⬜ À FAIRE
 priorité 5 ──► Wasmtime (kernel/)      ⬜ À FAIRE
@@ -34,7 +34,7 @@ priorité 6 ──► promptfoo (CI/périph.)  ⬜ À FAIRE
 | # | Axe | Librairies candidates | Cible | Statut dans le dépôt |
 |---|-----|-----------------------|-------|----------------------|
 | 1 | `tracing` + OTel | `tracing`, `opentelemetry_sdk`, `opentelemetry-appender-tracing` | `telemetry/` | ✅ **Implémenté + fusionné** |
-| 2 | **Merkle** | `ct-merkle`, `malt`, `rs-merkle-tree` | `trace/` | ❌ **Aucune mention** |
+| 2 | **Merkle** | `ct-merkle`, `malt`, `rs-merkle-tree` | `trace/` | ✅ **Implémenté** (RFC 9162 §2.1, zéro dépendance) |
 | 3 | **durable-agent** | `durable-agent`, `rusty` | `rsi/feedback` + `kernel/` | ⚠️ 1 mention (`spec_meta_systeme_plan.md`) |
 | 4 | **Sandlock** | `sandlock` (Landlock + seccomp-bpf) | `axiom/` + `rsi/sandbox` | ⚠️ Confinement Landlock+seccomp existant |
 | 5 | **Wasmtime** | `wasmtime` (alternative à `wasmi`) | `kernel/crystallizer` | ⚠️ `wasmi` déjà utilisé |
@@ -57,7 +57,22 @@ arbre Merkle vérifiable, pour prouver qu'aucune ligne n'a été altérée ou su
 - `trace/invariants.rs` — invariants d'intégrité existants → les renforcer avec la preuve Merkle.
 - Nouveau module `trace/merkle.rs` (ou `trace/proof.rs`) : insertion + preuve d'inclusion.
 
-**État actuel** : **aucune mention** de Merkle dans le dépôt. Nouvelle intégration.
+**État actuel** : ✅ **livré** dans `trace/src/merkle.rs` (+ ~350 lignes,
+17 tests) et ancré dans `trace/src/journal.rs` (`tree_head()`,
+`inclusion_proof()`, `extends()`).
+
+**Décision d'implémentation** : écrit à la main plutôt que via `ct-merkle` ou
+`malt`. Raisons : (1) `sha2` est déjà une dépendance de `trace`, donc l'ajout
+coûte zéro octet de dépendance transitive ; (2) le format exact des lignes du
+journal est un contrat interne — une bibliothèque imposerait sa sérialisation ;
+(3) ~250 lignes auditable d'un coup d'œil, avec un test de vecteurs de
+référence calculés indépendamment. `malt` reste une option si le besoin d'une
+API éprouvée se présente.
+
+**Ce que ça apporte concrètement** : `verify_chain()` valide un journal réécrit
+de zéro (mêmes longueurs, clés d'idempotence neuves) car la chaîne est alors
+reconstruite proprement. `TraceJournal::extends(ancienne_tete)` détecte ce cas —
+c'est le trou que la chaîne `prev_hash` laissait ouvert.
 
 **Étapes proposées** :
 1. Nouvelle branche `feat/trace-merkle`.
