@@ -96,12 +96,16 @@ fn validate_envelope(env: &EventEnvelope) -> Result<(), String> {
     if env.idempotency_key.is_empty() {
         return Err("idempotencyKey vide (invariant 3)".into());
     }
-    let prefix = env.event.split('.').next().unwrap_or("");
-    let known = crate::events::EventPrefix::all()
-        .iter()
-        .any(|p| p.as_str() == prefix);
-    if !known {
-        return Err(format!("préfixe d'événement inconnu : {:?}", env.event));
+    // Le préfixe se lit via la taxonomie, pas via `split('.')` : `radar.swept`
+    // et `ticket.filed` appartiennent au préfixe **sys** alors que leur nom
+    // commence par "radar"/"ticket". Un split naïf les rejetait, la ligne était
+    // écartée à la relecture et la chaîne paraissait rompue.
+    if !crate::events::is_known_event_name(&env.event) {
+        return Err(format!(
+            "préfixe d'événement inconnu : {:?} (préfixe résolu : {:?})",
+            env.event,
+            crate::events::prefix_of(&env.event).as_str()
+        ));
     }
     if env.budget.remaining_pct > 100 {
         return Err("remaining_pct > 100".into());
@@ -381,5 +385,43 @@ mod tests {
         let load = load_tolerant(&path, true).unwrap();
         assert_eq!(load.report.accepted, 2);
         assert!(load.clean());
+    }
+    #[test]
+    fn un_journal_avec_radar_swept_reste_intact_a_la_relecture() {
+        // Régression de bout en bout : `radar.swept` et `ticket.filed` sont des
+        // événements `sys`. La relecture les validait par le premier segment du
+        // nom ("radar"/"ticket" != préfixe connu) → lignes écartées, `issues`
+        // non vide, `first_break` non nul. Ici on écrit un vrai journal avec
+        // l'émetteur radar et on vérifie tout : 3 lignes, chaîne intacte.
+        let path = std::env::temp_dir().join(format!(
+            "trace-replay-radar-{}-{:?}.jsonl",
+            std::process::id(),
+            std::thread::current().id()
+        ));
+        let _ = std::fs::remove_file(&path);
+        {
+            let mut journal = crate::TraceJournal::open(&path).unwrap();
+            let a = actor();
+            let b = budget();
+            journal.record("m", &a, "sys.boot", serde_json::json!({}), "k0", b.clone()).unwrap();
+            journal.record("m", &a, "radar.swept", serde_json::json!({"sweep": 1}), "k1", b.clone()).unwrap();
+            journal.record(
+                "m",
+                &a,
+                "ticket.filed",
+                serde_json::json!({"ticket_id": "T-1", "kind": "bug"}),
+                "k2",
+                b,
+            )
+            .unwrap();
+        }
+        let load = load_tolerant(&path, true).unwrap();
+        let _ = std::fs::remove_file(&path);
+
+        assert_eq!(load.entries.len(), 3, "issues: {:?}", load.issues);
+        assert!(load.issues.is_empty(), "aucune anomalie attendue : {:?}", load.issues);
+        let report = verify_chain_report(&load.entries);
+        assert!(report.intact, "chaîne rompue à l'index {:?}", report.first_break);
+        assert_eq!(report.checked, 3);
     }
 }

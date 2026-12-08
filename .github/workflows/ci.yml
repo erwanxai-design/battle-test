@@ -72,10 +72,20 @@ jobs:
             echo "::error::cargo test a échoué (code $status)"
             # 1. les tests nommés en échec
             grep -E "^test .* FAILED$|^    [a-z0-9_:]+$" /tmp/test.log | head -30 | while IFS= read -r line; do echo "::error::$line"; done
-            # 2. les paniques et assertions
-            grep -E "panicked at|assertion .* failed|left: |right: " /tmp/test.log | head -40 | while IFS= read -r line; do echo "::error::$line"; done
-            # 3. le détail des échecs dans le log du step
-            awk '/^failures:$/{flag=1} flag{print}' /tmp/test.log | head -120
+            # 2. les paniques : message + localisation, avec la ligne suivante
+            #    (les assertions de `assert_eq!` mettent left/right sur 2 lignes)
+            grep -nE "panicked at|assertion .* failed|^  left:|^ right:|attendu|obtenu" /tmp/test.log \
+              | head -60 | while IFS= read -r line; do echo "::error::$line"; done
+            # 3. contexte autour de chaque panique (10 lignes avant/apres)
+            grep -n "panicked at" /tmp/test.log | head -10 | cut -d: -f1 | while IFS= read -r ln; do
+              start=$((ln>3 ? ln-3 : 1)); end=$((ln+6))
+              sed -n "${start},${end}p" /tmp/test.log | while IFS= read -r ctx; do echo "::error::ctx| $ctx"; done
+            done
+            # 4. le détail des échecs (panics + left/right + ctx) publié en
+            #    annotations : un échec de test doit être diagnosticable depuis
+            #    l'onglet Checks, sans télécharger le log du job.
+            awk '/^failures:$/{flag=1} flag{print}' /tmp/test.log | head -120 \
+              | while IFS= read -r line; do echo "::error::D| $line"; done
             exit "$status"
           fi
         working-directory: agentic-os

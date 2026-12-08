@@ -36,6 +36,16 @@ impl EventPrefix {
         }
     }
 
+    /// Le nom d'événement appartient-il à la taxonomie ?
+    ///
+    /// C'est **la** question que se pose la relecture tolérante. Elle doit se
+    /// répondre par la taxonomie (`EventKind::prefix`), pas par le premier
+    /// segment du nom : `radar.swept` et `ticket.filed` sont des événements
+    /// `sys` dont le nom ne commence ni par "sys" ni par un préfixe littéral.
+    pub fn is_known(prefix: EventPrefix) -> bool {
+        EventPrefix::all().iter().any(|p| *p == prefix)
+    }
+
     /// Tous les préfixes (ordre canonique du design).
     pub fn all() -> &'static [EventPrefix; 11] {
         &[
@@ -161,6 +171,42 @@ impl fmt::Display for EventKind {
 }
 
 #[cfg(test)]
+mod tests_taxonomie {
+    use super::*;
+
+    #[test]
+    fn radar_et_ticket_sont_des_evenements_sys_connus() {
+        // Régression : la relecture rejetait ces deux noms parce qu'elle lisait
+        // le préfixe par `split('.')` au lieu de la taxonomie. La ligne était
+        // écartée en silence et la chaîne du journal paraissait rompue.
+        for name in ["radar.swept", "ticket.filed"] {
+            assert!(is_known_event_name(name), "{name} doit être connu");
+            assert_eq!(prefix_of(name), EventPrefix::Sys, "{name} est un événement sys");
+        }
+        // Tous les kinds typés connus passent.
+        for kind in [
+            EventKind::TaskCreated,
+            EventKind::BudgetLine,
+            EventKind::FactoryMinted,
+            EventKind::SysBoot,
+            EventKind::RadarSwept,
+            EventKind::TicketFiled,
+        ] {
+            assert!(is_known_event_name(kind.as_str()), "{kind:?}");
+        }
+        // Les namespaces extensibles restent acceptés…
+        assert!(is_known_event_name("sys.anything:whatever"));
+        assert!(is_known_event_name("factory.specialized"));
+        // …mais pas n'importe quoi.
+        assert!(!is_known_event_name("radar.swept_x?"));
+        assert!(!is_known_event_name("inconnu.chose"));
+        assert!(!is_known_event_name("sansepoint"));
+        assert!(!is_known_event_name(".debut"));
+        assert!(!is_known_event_name("fin."));
+    }
+}
+
+#[cfg(test)]
 mod tests {
     use super::*;
 
@@ -187,3 +233,60 @@ mod tests {
         assert_eq!(EventKind::RadarSwept.to_string(), "radar.swept");
     }
 }
+
+/// Préfixe d'un nom d'événement, **résolu par la taxonomie**.
+pub fn prefix_of(event: &str) -> EventPrefix {
+    EventKind::Other(event.to_string()).prefix()
+}
+
+/// Le nom d'événement est-il valide (préfixe connu) ?
+///
+/// `EventKind::Other` retombe sur `Sys` par défaut, donc on teste aussi que le
+/// nom ressemble à un événement de la taxonomie : soit il correspond à un
+/// `EventKind` connu, soit son premier segment est l'un des 11 préfixes.
+pub fn is_known_event_name(event: &str) -> bool {
+    if !event.contains('.') || event.starts_with('.') || event.ends_with('.') {
+        return false;
+    }
+    // 1. nom canonique connu (couvre `radar.swept`, `ticket.filed`, `sys.boot`, …)
+    if KNOWN_EVENT_NAMES.contains(&event) {
+        return true;
+    }
+    // 2. sinon, préfixe littéral de la taxonomie (namespace extensible)
+    let head = event.split('.').next().unwrap_or("");
+    EventPrefix::all().iter().any(|p| p.as_str() == head)
+}
+
+/// Les noms d'événements canoniques (kinds typés).
+pub const KNOWN_EVENT_NAMES: &[&str] = &[
+    "task.created",
+    "task.claimed",
+    "task.done",
+    "task.failed",
+    "claim.taken",
+    "claim.released",
+    "receipt.written",
+    "budget.line",
+    "budget.exhausted",
+    "level.change",
+    "level.escalate",
+    "decision.asked",
+    "decision.answered",
+    "lesson.written",
+    "factory.minted",
+    "factory.configured",
+    "factory.started",
+    "factory.paused",
+    "factory.resumed",
+    "factory.failed",
+    "factory.retired",
+    "factory.specialized",
+    "mailbox.sent",
+    "mailbox.delivered",
+    "lease.acquired",
+    "lease.released",
+    "sys.boot",
+    "sys.doctor_ok",
+    "radar.swept",
+    "ticket.filed",
+];
