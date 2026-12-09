@@ -272,6 +272,13 @@ impl Routes {
                 | (_, true, ["mailbox", "send"])
                 | (true, _, ["factories", _, "ports"])
                 | (_, true, ["factories", _, "ports", "release"])
+                // v1.1 (design_team_ask §4, design_cycle_usines)
+                | (true, _, ["decisions"])
+                | (true, _, ["factories", _, "state"])
+                | (_, true, ["factories", _, "pause"])
+                | (_, true, ["factories", _, "resume"])
+                | (_, true, ["factories", _, "retire"])
+                | (true, _, ["config", "effective"])
                 | (true, _, ["prompts", _])
                 | (true, _, ["prompts", "roles", _])
                 | (true, _, ["receipts", _])
@@ -306,6 +313,14 @@ impl Routes {
             ["factories", id, "ports"] if get => Self::ports(state, id),
             ["factories", id, "ports", "release"] if post => Self::release_ports(state, id),
 
+            // v1.1 — décisions, cycle de vie, config
+            ["decisions"] if get => Self::decisions(state),
+            ["config", "effective"] if get => Self::config_effective(state),
+            ["factories", id, "state"] if get => Self::factory_state(state, id),
+            ["factories", id, "pause"] if post => Self::factory_pause(state, id, req),
+            ["factories", id, "resume"] if post => Self::factory_resume(state, id),
+            ["factories", id, "retire"] if post => Self::factory_retire(state, id),
+
             ["prompts", phase] if get => Self::prompt_phase(state, phase),
             ["prompts", "roles", role] if get => Self::prompt_role(state, role),
 
@@ -314,7 +329,8 @@ impl Routes {
 
             // Route existante mais mauvaise méthode → 405 (et pas 404).
             ["doctor"] | ["status"] | ["factories"] | ["openapi.json"] | ["verify"]
-            | ["jury", "run"] | ["mailbox", "send"] => Response::err(
+            | ["jury", "run"] | ["mailbox", "send"] | ["decisions"]
+            | ["config", "effective"] => Response::err(
                 ErrorCode::MethodNotAllowed,
                 format!("{} non autorisé sur {}", req.method, req.path),
                 "consulter les méthodes de la route dans GET /v1/openapi.json",
@@ -677,6 +693,321 @@ impl Routes {
     }
 
     // ---------------------------------------------------------------------
+    // v1.1 · décisions (design_team_ask §4)
+    // ---------------------------------------------------------------------
+
+    /// `GET /v1/decisions` — le decision ledger, **dérivé du journal**.
+    ///
+    /// La vérité est dans `decision.asked` / `decision.answered` /
+    /// `decision.expired` ; cette route n'est qu'une vue. Elle ne doit donc
+    /// jamais rien inventer : une tâche sans événement n'apparaît pas.
+    pub fn decisions(state: &AppState) -> Response {
+        let rows = control::decisions_view(&state.entries);
+
+        // Statuts observés, pour que l'HMI puisse filtrer sans tout relire.
+        let mut par_statut: BTreeMap<String, usize> = BTreeMap::new();
+        for r in &rows {
+            *par_statut.entry(r.status.clone()).or_insert(0) += 1;
+        }
+
+        let items: Vec<Value> = rows
+            .iter()
+            .map(|r| {
+                json!({
+                    "asked_ts": r.asked_ts,
+                    "answered_ts": r.answered_ts,
+                    "question": r.question,
+                    "trigger": r.trigger,
+                    "option": r.option,
+                    "decider": r.decider,
+                    "status": r.status,
+                })
+            })
+            .collect();
+
+        // Une décision « ouverte » est une décision qui attend un humain :
+        // c'est ce que l'HMI doit mettre en avant (design_team_ask §5).
+        let open = rows.iter().filter(|r| r.status == "asked").count();
+
+        Response::ok(json!({
+            "total": rows.len(),
+            "open": open,
+            "by_status": par_statut,
+            "items": items,
+            // L'en-tête du fichier généré, pour que l'HMI puisse écrire
+            // decisions.md sans redéfinir le format.
+            "markdown_header": control::ask::DECISIONS_MD_HEADER,
+        }))
+    }
+
+    // ---------------------------------------------------------------------
+    // v1.1 · config effective (design_config §2)
+    // ---------------------------------------------------------------------
+
+    /// `GET /v1/config/effective` — quelle valeur s'applique, et **d'où**.
+    ///
+    /// Le point qui compte n'est pas la valeur mais la **couche gagnante** :
+    /// quand un budget journalier est à 12 $, il faut pouvoir répondre « posé
+    /// par l'équipe, pas par le défaut du kit » (`design_config.md` §2).
+    pub fn config_effective(state: &AppState) -> Response {
+        // On résout les limites effectives (défauts du kit, surchargables par la
+        // config) ; le ledger, lui, ne sert ici qu'à refléter ce qui est déjà
+        // consommé — on l'expose pour que l'appelant voie les deux ensemble.
+        let limites_resolues = control::BudgetLimits::kit_defaults();
+        let ledger =
+            control::BudgetLedger::from_entries(&state.entries, control::BudgetLimits::kit_defaults());
+
+        let mut limites = serde_json::Map::new();
+        for account in control::Account::ALL {
+            let setting = limites_resolues.limit(account);
+            limites.insert(
+                account.as_str().into(),
+                json!({
+                    "value_usd": setting.value_usd,
+                    "layer": setting.layer.as_str(),
+                    // Le consommé est dans le même bloc : une limite sans son
+                    // usage ne dit pas si elle est sur le point de mordre.
+                    "spent_usd": round3(ledger.spent_on(account)),
+                    "used_pct": ledger.used_pct(account).map(round3),
+                }),
+            );
+        }
+
+        Response::ok(json!({
+            "levels": {
+                // Les niveaux viennent du journal (`level.change`), la couche
+                // lue est donc toujours le runtime — on l'expose pour que
+                // l'absence de pin soit vérifiable plutôt que supposée.
+                "session": most_active_session(&state.entries),
+                "level": control::current_level(&state.entries, &most_active_session(&state.entries))
+                    .or_else(|| control::current_level(&state.entries, ""))
+                    .map(|l| l.as_str().to_string()),
+                "default_level": control::AutonomyPolicy::default_policy().level.as_str(),
+            },
+            "budgets": limites,
+            "machine": state.machine,
+        }))
+    }
+
+    // ---------------------------------------------------------------------
+    // v1.1 · cycle de vie d'une usine (design_cycle_usines)
+    // ---------------------------------------------------------------------
+
+    /// `GET /v1/factories/{id}/state` — l'état **et** la raison de cet état.
+    pub fn factory_state(state: &AppState, id: &str) -> Response {
+        let registry = control::FactoryRegistry::from_entries(&state.entries);
+        match registry.factories.get(id) {
+            Some(f) => {
+                // Une usine RETIRED qui tient encore des ressources est un bug
+                // de retire, pas un détail : `design_cycle_usines.md` exige que
+                // doctor le signale. On l'expose ici aussi pour que l'appelant
+                // n'ait pas à rejouer la logique.
+                let ports_tenus = state.ports.get(id).map(|p| p.len()).unwrap_or(0);
+                let fuite = f.state == control::FactoryState::Retired && ports_tenus > 0;
+                Response::ok(json!({
+                    "factory": f.id,
+                    "state": f.state.as_str(),
+                    "since": f.state_since,
+                    "machine": f.machine,
+                    "template": f.config.as_ref().map(|c| c.template.as_str()),
+                    "owner_agent": f.config.as_ref().map(|c| c.owner_agent.clone()),
+                    "autonomy_ceiling": f.config.as_ref().map(|c| c.autonomy_ceiling.clone()),
+                    "ports_tenus": ports_tenus,
+                    "resources_held_after_retire": fuite,
+                }))
+            }
+            None => Response::err(
+                ErrorCode::NotFound,
+                format!("usine inconnue : {id}"),
+                "GET /v1/factories pour la liste des usines",
+            ),
+        }
+    }
+
+    /// `POST /v1/factories/{id}/pause` — pause, optionnelle­ment motivée.
+    ///
+    /// L'événement `factory.paused` porte le motif : une pause sans raison est
+    /// indébogable six mois plus tard (c'est le cas de l'auto-pause budget).
+    pub fn factory_pause(state: &mut AppState, id: &str, req: &Request) -> Response {
+        // Corps facultatif : `{}` ou vide = motif par défaut. Un corps
+        // *invalide* reste une erreur — on ne devine pas une intention.
+        let body = match req.json() {
+            Ok(v) => v,
+            Err(r) => return r,
+        };
+        let reason = body
+            .get("reason")
+            .and_then(|r| r.as_str())
+            .map(str::trim)
+            .filter(|r| !r.is_empty())
+            .unwrap_or("pause demandée via l'API")
+            .to_string();
+
+        let mut registry = control::FactoryRegistry::from_entries(&state.entries);
+        match registry.pause(id, &reason) {
+            Ok(t) => {
+                let key = format!("api:pause:{id}:{}", t.to.as_str());
+                if let Err(e) = append_event(
+                    state,
+                    "factory.paused",
+                    json!({ "factory": id, "reason": reason }),
+                    &key,
+                ) {
+                    return Response::err(
+                        ErrorCode::Unavailable,
+                        e,
+                        "le journal est la source de vérité : vérifier son accès en écriture",
+                    );
+                }
+                Response::ok(json!({
+                    "factory": id,
+                    "from": t.from.as_str(),
+                    "state": t.to.as_str(),
+                    "reason": reason,
+                }))
+            }
+            Err(e) => Self::transition_error(id, e),
+        }
+    }
+
+    /// `POST /v1/factories/{id}/resume` — reprend une usine en pause.
+    pub fn factory_resume(state: &mut AppState, id: &str) -> Response {
+        let mut registry = control::FactoryRegistry::from_entries(&state.entries);
+        match registry.resume(id) {
+            Ok(t) => {
+                let key = format!("api:resume:{id}:{}", t.to.as_str());
+                if let Err(e) =
+                    append_event(state, "factory.resumed", json!({ "factory": id }), &key)
+                {
+                    return Response::err(
+                        ErrorCode::Unavailable,
+                        e,
+                        "le journal est la source de vérité : vérifier son accès en écriture",
+                    );
+                }
+                Response::ok(json!({
+                    "factory": id,
+                    "from": t.from.as_str(),
+                    "state": t.to.as_str(),
+                }))
+            }
+            Err(e) => Self::transition_error(id, e),
+        }
+    }
+
+    /// `POST /v1/factories/{id}/retire` — **toujours HTL**.
+    ///
+    /// `design_cycle_usines.md` : « retire et upgrade = toujours HTL ». Le
+    /// retrait est destructif et irréversible ; aucune autonomie ne l'autorise,
+    /// quel que soit le niveau. On vérifie donc la matrice **avant** d'agir, et
+    /// on libère les ports dans le même mouvement — une usine retirée qui tient
+    /// ses ports est un bug de retire.
+    pub fn factory_retire(state: &mut AppState, id: &str) -> Response {
+        let session = most_active_session(&state.entries);
+        let niveau = control::current_level(&state.entries, &session)
+            .unwrap_or(control::AutonomyPolicy::default_policy().level);
+        let budget_explicite = state.entries.iter().any(|e| e.event == "budget.line");
+        let decision = control::authorize(niveau, control::ActionClass::Destructive, budget_explicite);
+
+        // Trois issues distinctes, et il faut les distinguer :
+        //  - HTL   → un humain peut l'autoriser : on enregistre l'Ask et on
+        //            répond 423 (verrouillé **en attente de décision**) ;
+        //  - Deny  → aucun humain n'est sollicité, c'est interdit (403) ;
+        //  - Allow → ne devrait jamais arriver pour `destructive` : si ça
+        //            arrive, c'est que la matrice a bougé, et `control` est
+        //            l'autorité — on la suit plutôt que de coder en dur.
+        match decision {
+            control::Decision::Htl => {
+                // On crée l'Ask plutôt que de refuser sèchement : le ledger
+                // garde la trace qu'un humain a été sollicité, et l'HMI a de
+                // quoi l'afficher.
+                let ask_id = format!("retire-{id}");
+                let _ = append_event(
+                    state,
+                    "decision.asked",
+                    json!({
+                        "ask": ask_id,
+                        "question": format!("Retirer définitivement l'usine {id} ?"),
+                        "trigger": "retire",
+                        "options": ["retire", "stop"],
+                        "default": "stop",
+                    }),
+                    &format!("api:ask:{ask_id}"),
+                );
+                return Response::err(
+                    ErrorCode::Locked,
+                    format!(
+                        "retirer {id} exige une décision humaine (niveau {} → {})",
+                        niveau.as_str(),
+                        decision.as_str()
+                    ),
+                    format!(
+                        "ouvrir l'Ask déjà enregistré (id {ask_id}) et répondre via l'HMI ; \
+                         retire est toujours HTL, aucun niveau ne l'autorise seul"
+                    ),
+                );
+            }
+            control::Decision::Deny => {
+                return Response::err(
+                    ErrorCode::Forbidden,
+                    format!(
+                        "retirer {id} est interdit au niveau {} (pas même une escalade)",
+                        niveau.as_str()
+                    ),
+                    "élever d'abord le niveau d'autonomie par une décision humaine (Team Ask)",
+                );
+            }
+            _ => {}
+        }
+
+        let mut registry = control::FactoryRegistry::from_entries(&state.entries);
+        match registry.retire(id) {
+            Ok(t) => {
+                let key = format!("api:retire:{id}:{}", t.to.as_str());
+                if let Err(e) =
+                    append_event(state, "factory.retired", json!({ "factory": id }), &key)
+                {
+                    return Response::err(
+                        ErrorCode::Unavailable,
+                        e,
+                        "le journal est la source de vérité : vérifier son accès en écriture",
+                    );
+                }
+                // Libération des ressources dans le même geste.
+                let released: Vec<u16> = state.ports.remove(id).unwrap_or_default();
+                Response::ok(json!({
+                    "factory": id,
+                    "from": t.from.as_str(),
+                    "state": t.to.as_str(),
+                    "released": released,
+                }))
+            }
+            Err(e) => Self::transition_error(id, e),
+        }
+    }
+
+    /// Traduit une erreur de transition `control` en réponse d'API.
+    ///
+    /// Deux familles, et les confondre serait un mensonge à l'appelant :
+    /// - **404** `Unknown` : la ressource n'existe pas ;
+    /// - **409** pour tout le reste : l'entrée est valide, c'est l'**état** de
+    ///   la ressource qui interdit l'opération (`design_erreurs.md` §4).
+    fn transition_error(id: &str, e: control::TransitionError) -> Response {
+        if matches!(e, control::TransitionError::Unknown { .. }) {
+            return Response::err(
+                ErrorCode::NotFound,
+                format!("usine inconnue : {id}"),
+                "GET /v1/factories pour la liste des usines",
+            );
+        }
+        Response::err(
+            ErrorCode::Conflict,
+            format!("transition impossible sur {id} : {e}"),
+            format!("GET /v1/factories/{id}/state pour connaître l'état courant, puis choisir une transition valide"),
+        )
+    }
+
+    // ---------------------------------------------------------------------
     // 6–7 · prompts
     // ---------------------------------------------------------------------
 
@@ -952,7 +1283,8 @@ impl Routes {
             "routes": routes,
             "prompts": { "phases": phases, "roles": roles },
             "out_of_scope": [
-                "WS /ws : route 14, protocole envelopes/protocol.ts non implémenté en v1"
+                "WS /ws : route 14, protocole envelopes/protocol.ts non implémenté en v1",
+                "MCP : 4 serveurs stdio / 14 tools (spec_api_systeme.md §5)",
             ],
         }))
     }
@@ -966,6 +1298,13 @@ const ROUTE_TABLE: &[(&str, &str, &str)] = &[
     ("POST", "/v1/factories", "mint d'une usine {id, template, owner}"),
     ("GET", "/v1/factories/{id}/ports", "ports d'une usine"),
     ("POST", "/v1/factories/{id}/ports/release", "libérer les ports"),
+    // v1.1 — design_team_ask §4 et design_cycle_usines
+    ("GET", "/v1/decisions", "decision ledger (vue dérivée du journal)"),
+    ("GET", "/v1/config/effective", "valeur ET couche gagnante par réglage"),
+    ("GET", "/v1/factories/{id}/state", "état d'une usine + ressources tenues"),
+    ("POST", "/v1/factories/{id}/pause", "mettre en pause (motif facultatif)"),
+    ("POST", "/v1/factories/{id}/resume", "reprendre une usine en pause"),
+    ("POST", "/v1/factories/{id}/retire", "retirer définitivement (toujours HTL)"),
     ("GET", "/v1/prompts/{phase}", "prompt d'une phase ADW"),
     ("GET", "/v1/prompts/roles/{role}", "prompt d'un rôle"),
     ("POST", "/v1/jury/run", "délibération → verdict + receipt"),
@@ -1436,7 +1775,13 @@ mod tests {
         let r = Routes::dispatch(&mut st, &Request::get("/v1/openapi.json"));
         let v = r.value().unwrap();
         let routes = v["routes"].as_array().unwrap();
-        assert_eq!(routes.len(), 14, "14 routes HTTP (la 15e est WS /ws, hors périmètre)");
+        // 14 routes v1 + 6 routes v1.1. Ce nombre est une **garde** : ajouter
+        // une route sans la déclarer ici (ou l'inverse) casse le test.
+        assert_eq!(
+            routes.len(),
+            20,
+            "20 routes HTTP : 14 en v1 + 6 en v1.1 ; la 15e de la spec est WS /ws, hors périmètre"
+        );
 
         // Chaque route déclarée est **reconnue** par le routeur.
         for route in routes {

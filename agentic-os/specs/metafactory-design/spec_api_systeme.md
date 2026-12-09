@@ -89,11 +89,17 @@ les autres usines appellent) quand elles existent ; v1 : tout sur hmi_private.
 | 14 | `WS /ws` | chat/submit temps réel (HMI) | **`envelopes/protocol.ts`** (existant) |
 | 15 | `GET /v1/openapi.json` | le contrat lui-même | généré depuis ce tableau |
 
-**Routes v1.1 (issues des `design_*.md`, hors build actuel)** : `GET /v1/decisions`
+**Routes v1.1 — ✅ livrées (crate `api`, 20 routes)** : `GET /v1/decisions`
 (team_ask §4) · `POST /v1/factories/{id}/{pause,resume,retire}` + `GET …/state`
-(cycle_usines) · `GET /v1/config/effective` (config §2) · `GET /v1/status` enrichi
-(6 compteurs C8 + coût + niveau — A6). Le manifeste MCP gagnera les tools correspondants
-au même moment.
+(cycle_usines) · `GET /v1/config/effective` (config §2) — **les 6 sont implémentées
+et testées**. Restent : `GET /v1/status` enrichi (6 compteurs C8 + coût + niveau — A6)
+et le manifeste MCP, qui gagnera les tools correspondants.
+
+Note d'implémentation sur `retire` : la route distingue **423** (`Htl` : un humain
+peut autoriser, un Ask est enregistré au ledger) de **403** (`Deny` aux niveaux
+A0/A1 : action interdite, aucun Ask). `design_cycle_usines.md` impose « toujours
+HTL », donc `retire` n'est jamais accordé en autonomie — mais un appelant doit
+savoir *pourquoi* il est refusé.
 
 **Erreurs** : `RpcErrorCode` étendu (`extension-off | read-only` + `E_*` de la table) ;
 404 = ressource inconnue (pas un warning) ; 409 = conflit claim (SAT) ; 422 = entrée

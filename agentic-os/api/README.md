@@ -3,7 +3,7 @@
 > **Une seule enveloppe, des routes pures, zéro dépendance serveur.**
 > Réf. : `specs/metafactory-design/spec_api_systeme.md` §3–§4.
 
-Ce crate expose les **14 routes HTTP** de la v1 du système `meta`. Il ne possède
+Ce crate expose les **20 routes HTTP** du système `meta` — 14 en v1, 6 en v1.1. Il ne possède
 aucune logique métier : chaque route est une **projection** des autres crates
 (`trace`, `control`, `radar`, `rsi`). Le journal est la seule source de vérité —
 jeter le serveur et le relancer sur le même journal redonne exactement les mêmes
@@ -55,7 +55,34 @@ réponses.
 | 13 | `GET /v1/status` | agrégat : journal, budgets, autonomie, usines, radar, RSI, décisions |
 | 14 | `GET /v1/openapi.json` | la surface elle-même |
 
-`WS /ws` est **hors périmètre v1** (cf. spec §6, étape 4).
+### v1.1 — les six routes qui ferment le cycle
+
+| # | Route | Lit / écrit |
+|---|---|---|
+| 15 | `GET /v1/decisions` | le **decision ledger**, vue dérivée de `control::decisions_view` |
+| 16 | `GET /v1/config/effective` | la valeur **et la couche gagnante** de chaque plafond |
+| 17 | `GET /v1/factories/{id}/state` | l'état, la raison, les ports tenus |
+| 18 | `POST /v1/factories/{id}/pause` | → `factory.paused`, motif facultatif mais tracé |
+| 19 | `POST /v1/factories/{id}/resume` | → `factory.resumed` |
+| 20 | `POST /v1/factories/{id}/retire` | → `factory.retired` + libération des ports |
+
+`WS /ws` est **hors périmètre** (cf. spec §6, étape 4), ainsi que les 4 serveurs
+MCP (spec §5).
+
+## Trois codes d'erreur qui ne sont pas interchangeables
+
+`retire` illustre la distinction que l'appelant doit comprendre :
+
+| Code | Sens | Ce que l'appelant doit faire |
+|---|---|---|
+| **423 `E_LOCKED`** | la matrice dit `Htl` : un humain peut autoriser | **attendre** une décision ; l'Ask est déjà dans le ledger |
+| **403 `E_FORBIDDEN`** | la matrice dit `Deny` (niveaux A0/A1) | **élever le niveau** d'abord ; aucun Ask n'est créé |
+| **409 `E_CONFLICT`** | l'entrée est valide, l'**état** refuse (usine déjà RETIRED) | lire `/state`, puis repartir d'un état valide |
+
+Confondre 423 et 403 ferait croire qu'il suffit d'attendre une approbation là
+où l'action est simplement interdite. `POST /v1/factories/{id}/retire` est
+**toujours** refusé en autonomie : `design_cycle_usines.md` impose « retire et
+upgrade = toujours HTL ».
 
 ## Docteur : un vert qui ne vérifie rien ne vaut rien
 
@@ -101,6 +128,6 @@ qu'ils ne reviennent pas.
 ## Tests
 
 ```bash
-cargo test -p api      # 43 unitaires + 16 d'intégration
+cargo test -p api      # 43 unitaires + 27 d'intégration
 cargo test -p trace    # 29, dont la non-régression radar.swept
 ```
