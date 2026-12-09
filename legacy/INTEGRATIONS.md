@@ -21,8 +21,8 @@ progression sur la colonne **État** et **Session / PR**.
 | `os-test-2.zip` | 2.3M | ✅ intégrée | `agentic-os/kernel/` + `agentic-os/axiom/` | fusion PR #1 |
 | `OS test 2.md` | 2.9K | ✅ intégrée | spécifications → `agentic-os/kernel/` | fusion PR #1 |
 | `os-test-3.zip` | 115K | ✅ intégrée | `agentic-os/axiom/` + `agentic-os/arenas/` | fusion PR #1 |
-| `icor-for-life-vault-3.0.3.zip` | 4.0M | ✅ intégrée | `agentic-os/ntore/` — **socle ICOR** de ntore v0.1 | branche `arena/d6a34012-battle-test`, PR à venir |
-| `superfounder-global.zip` | 1.9M | ✅ intégrée | `agentic-os/ntore/12 Superfounder/` — **module Superfounder** de ntore v0.1 | branche `arena/d6a34012-battle-test`, PR à venir |
+| `icor-for-life-vault-3.0.3.zip` | 4.0M | ✅ intégrée | `agentic-os/ntore/` — **socle ICOR** de ntore v0.1 | branche `arena/d6a34012-battle-test`, PR #14 |
+| `superfounder-global.zip` | 1.9M | ✅ intégrée | `agentic-os/ntore/12 Superfounder/` — **module Superfounder** de ntore v0.1 | branche `arena/d6a34012-battle-test`, PR #14 |
 | `OS test 3.md` | 1.1K | ✅ intégrée | spécifications → `agentic-os/axiom/` | fusion PR #1 |
 
 Sources archivées dans `legacy/build-1/`, `legacy/build-2/`, `legacy/build-3/`.
