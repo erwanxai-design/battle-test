@@ -1,0 +1,12 @@
+{
+  "attachmentFolderPath": "10 Files/Images",
+  "alwaysUpdateLinks": true,
+  "newLinkFormat": "shortest",
+  "useMarkdownLinks": false,
+  "newFileLocation": "folder",
+  "newFileFolderPath": "01 Daily Notes",
+  "userIgnoreFilters": [
+    "_System/",
+    "09 AI/Skills/"
+  ]
+}

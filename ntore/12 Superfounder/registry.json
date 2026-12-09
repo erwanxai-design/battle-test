@@ -1,0 +1,151 @@
+{
+  "system": "Superfounder Global OS",
+  "version": "1.0.0",
+  "kernel_version": "7.0.1",
+  "description": "Système agentic global : noyau partagé Superfounder OS 7.0.1 + 13 personas isolés + orchestrateur",
+  "personas": [
+    {
+      "slug": "alexandre-uzan",
+      "name": "Alexandre Uzan",
+      "company": "Actiom Formation / EZRA Formation",
+      "sector": "Formation professionnelle (Qualiopi, CPF, OPCO)",
+      "location": "Région parisienne (Paris 16e, Troyes)",
+      "audience": "B2B entreprises + B2C particuliers (CPF)",
+      "offer": "Formations bureautique, langues, IA générative, digital ; montages OPCO",
+      "source_repo": "superfounder-os-alexandre-uzan",
+      "socle": "6.4.0"
+    },
+    {
+      "slug": "amelle-elkhabli",
+      "name": "Amelle Elkhabli",
+      "company": "OpenCertif",
+      "sector": "Certifications informatiques (Certiport, Pearson VUE)",
+      "location": "Palaiseau (Essonne)",
+      "audience": "B2B écoles/entreprises + B2C candidats",
+      "offer": "Certifications Microsoft, Adobe, Cisco... ; centre d'examen agréé",
+      "source_repo": "superfounder-os-amelle-elkhabli",
+      "socle": "6.4.0"
+    },
+    {
+      "slug": "antony-frandsen",
+      "name": "Antony Frandsen",
+      "company": "La Villa Vape",
+      "sector": "Boutiques de vapotage / franchise",
+      "location": "Castres (Tarn)",
+      "audience": "B2C fumeurs/vapoteurs + B2B gérants de boutiques",
+      "offer": "Boutiques conseil + licence de marque / association",
+      "source_repo": "superfounder-os-antony-frandsen",
+      "socle": "6.4.0"
+    },
+    {
+      "slug": "aymar-destremau",
+      "name": "Aymar Destremau",
+      "company": "Banger !",
+      "sector": "Agence de création vidéo pub (Meta, TikTok, Snapchat)",
+      "location": "Lille",
+      "audience": "B2B marques e-commerce / D2C",
+      "offer": "Concepts vidéo qui ne ressemblent pas à des pubs (tournage + montage + suivi perf)",
+      "source_repo": "superfounder-os-aymar-destremau",
+      "socle": "7.0.0"
+    },
+    {
+      "slug": "jean-yves-pelicier",
+      "name": "Jean-Yves Pélicier",
+      "company": "INOVAFI",
+      "sector": "Aides publiques / financement de l'innovation",
+      "location": "Noisy-le-Grand (Île-de-France)",
+      "audience": "B2B PME et ETI",
+      "offer": "Feuille de route aides publiques 12-24 mois, dossiers CIR/CII, R&D",
+      "source_repo": "superfounder-os-jean-yves-pelicier",
+      "socle": "6.4.0"
+    },
+    {
+      "slug": "laurent-dasnois",
+      "name": "Laurent Dasnois",
+      "company": "Gallys",
+      "sector": "Transmission / cession d'entreprises (M&A PME)",
+      "location": "Liège (Wallonie-Bruxelles)",
+      "audience": "B2B dirigeants-actionnaires de PME (10-200 pers.)",
+      "offer": "Diagnostic, valorisation, recherche de repreneurs, négociation (méthode GRAVITON)",
+      "source_repo": "superfounder-os-laurent-dasnois",
+      "socle": "6.4.0"
+    },
+    {
+      "slug": "leonard-azria",
+      "name": "Leonard Azria",
+      "company": "AccessMedia",
+      "sector": "Agence de contenus éditoriaux / influence (partenaire Figaro)",
+      "location": "Paris",
+      "audience": "B2B annonceurs, institutions, sujets à enjeux",
+      "offer": "Rubriques Connexion sur LeFigaro.fr (Santé, Affaires Publiques, International)",
+      "source_repo": "superfounder-os-leonard-azria",
+      "socle": "6.4.0"
+    },
+    {
+      "slug": "marc-merzoug",
+      "name": "Marc Merzoug",
+      "company": "Cleversign (ex-MMCréation)",
+      "sector": "IA pour l'hôtellerie / SaaS hôtelier",
+      "location": "Paris",
+      "audience": "B2B hôteliers indépendants et groupes",
+      "offer": "Formation/accompagnement IA, réservation directe, visibilité (GEO)",
+      "source_repo": "superfounder-os-marc-merzoug",
+      "socle": "6.4.0"
+    },
+    {
+      "slug": "olivier-melina",
+      "name": "Olivier Melina",
+      "company": "BZH Groupe Immobilier",
+      "sector": "Immobilier d'entreprise et commercial",
+      "location": "Vannes (Morbihan)",
+      "audience": "B2B entreprises, investisseurs, collectivités",
+      "offer": "Transaction, gestion, investissement/valorisation d'actifs",
+      "source_repo": "superfounder-os-olivier-melina",
+      "socle": "6.4.0"
+    },
+    {
+      "slug": "patrick-lorrain",
+      "name": "Patrick Lorrain",
+      "company": "Auto Marquage",
+      "sector": "Flocage et marquage publicitaire de véhicules pro",
+      "location": "Bordeaux (+ Toulouse, Lyon, Nantes)",
+      "audience": "B2B flottes et professionnels mobiles",
+      "offer": "Flocage du logo au covering intégral, pose sur site, suivi véhicule par véhicule",
+      "source_repo": "superfounder-os-patrick-lorrain",
+      "socle": "6.4.0"
+    },
+    {
+      "slug": "polia-todorova",
+      "name": "Polia Todorova",
+      "company": "Print and Pack EU",
+      "sector": "Imprimerie offset / packaging",
+      "location": "Sofia (Bulgarie), clients francophones",
+      "audience": "B2B fabricants (cosmétique, alimentaire, électronique)",
+      "offer": "Boîtes carton sur mesure, étuis, coffrets, étiquettes, PLV ; -30% coûts emballage",
+      "source_repo": "superfounder-os-polia-todorova",
+      "socle": "6.4.0"
+    },
+    {
+      "slug": "thomas-lejeune",
+      "name": "Thomas Lejeune",
+      "company": "Webdeclic",
+      "sector": "Agence de développement WordPress sur mesure",
+      "location": "Rouen / Paris",
+      "audience": "B2B PME et indépendants",
+      "offer": "Création/refonte/maintenance WordPress, plugins, réparation de sites piratés",
+      "source_repo": "superfounder-os-thomas-lejeune",
+      "socle": "6.4.0"
+    },
+    {
+      "slug": "vincent-richet",
+      "name": "Vincent Richet",
+      "company": "Groupe One XPerience",
+      "sector": "Événementiel / transformation / tiers-lieux",
+      "location": "Marseille / Aix-en-Provence",
+      "audience": "B2B entreprises et acteurs du territoire",
+      "offer": "Séminaires, conférences, formations, programmes de transformation (One Event / Academy / Transformation)",
+      "source_repo": "superfounder-os-vincent-richet",
+      "socle": "6.4.0"
+    }
+  ]
+}

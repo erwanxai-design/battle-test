@@ -1,0 +1,11 @@
+{
+  "slug": "marc-merzoug",
+  "name": "Marc Merzoug",
+  "company": "Cleversign (ex-MMCréation)",
+  "sector": "IA pour l'hôtellerie / SaaS hôtelier",
+  "location": "Paris",
+  "audience": "B2B hôteliers indépendants et groupes",
+  "offer": "Formation/accompagnement IA, réservation directe, visibilité (GEO)",
+  "source_repo": "superfounder-os-marc-merzoug",
+  "socle": "6.4.0"
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "thomas-lejeune",
+  "name": "Thomas Lejeune",
+  "company": "Webdeclic",
+  "sector": "Agence de développement WordPress sur mesure",
+  "location": "Rouen / Paris",
+  "audience": "B2B PME et indépendants",
+  "offer": "Création/refonte/maintenance WordPress, plugins, réparation de sites piratés",
+  "source_repo": "superfounder-os-thomas-lejeune",
+  "socle": "6.4.0"
+}

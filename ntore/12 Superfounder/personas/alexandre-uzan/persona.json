@@ -1,0 +1,11 @@
+{
+  "slug": "alexandre-uzan",
+  "name": "Alexandre Uzan",
+  "company": "Actiom Formation / EZRA Formation",
+  "sector": "Formation professionnelle (Qualiopi, CPF, OPCO)",
+  "location": "Région parisienne (Paris 16e, Troyes)",
+  "audience": "B2B entreprises + B2C particuliers (CPF)",
+  "offer": "Formations bureautique, langues, IA générative, digital ; montages OPCO",
+  "source_repo": "superfounder-os-alexandre-uzan",
+  "socle": "6.4.0"
+}

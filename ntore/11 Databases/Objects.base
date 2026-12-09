@@ -1,0 +1,235 @@
+# Every object in one place: the hundred changed last first, then all of them, and one view per type. ICOR Objects
+# adds a view for each type you add. The bases in the type folders (Projects.base, People.base…) show each type
+# with all its fields.
+filters:
+  and:
+    - file.ext == "md"
+    - file.hasProperty("type")
+    - note.type != "folder-readme"
+    - not:
+        - file.inFolder("_System")
+        - file.inFolder("01 Daily Notes")
+        - file.inFolder("07 Planner")
+properties:
+  file.name:
+    displayName: "Name"
+  note.type:
+    displayName: "Type"
+  note.created:
+    displayName: "Created"
+  note.tags:
+    displayName: "Tags"
+  file.mtime:
+    displayName: "Changed"
+views:
+  - type: table
+    name: "Recently changed"
+    filters:
+      and:
+        - note.type != "journal"
+        - note.type != "capture"
+        - note.type != "conversation"
+    order:
+      - file.name
+      - note.type
+      - file.mtime
+    sort:
+      - property: file.mtime
+        direction: DESC
+    limit: 100
+  - type: table
+    name: "All objects"
+    filters:
+      and:
+        - note.type != "journal"
+        - note.type != "capture"
+        - note.type != "conversation"
+    order:
+      - file.name
+      - note.type
+      - note.created
+    sort:
+      - property: note.type
+        direction: ASC
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: "Key Elements"
+    filters:
+      and:
+        - note.type == "key-element"
+    order:
+      - file.name
+      - note.created
+      - note.tags
+    sort:
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: "Goals"
+    filters:
+      and:
+        - note.type == "goal"
+    order:
+      - file.name
+      - note.created
+      - note.tags
+    sort:
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: "Projects"
+    filters:
+      and:
+        - note.type == "project"
+    order:
+      - file.name
+      - note.created
+      - note.tags
+    sort:
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: "Topics"
+    filters:
+      and:
+        - note.type == "topic"
+    order:
+      - file.name
+      - note.created
+      - note.tags
+    sort:
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: "Habits"
+    filters:
+      and:
+        - note.type == "habit"
+    order:
+      - file.name
+      - note.created
+      - note.tags
+    sort:
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: "People"
+    filters:
+      and:
+        - note.type == "person"
+    order:
+      - file.name
+      - note.created
+      - note.tags
+    sort:
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: "Companies"
+    filters:
+      and:
+        - note.type == "company"
+    order:
+      - file.name
+      - note.created
+      - note.tags
+    sort:
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: "Notes"
+    filters:
+      and:
+        - note.type == "note"
+    order:
+      - file.name
+      - note.created
+      - note.tags
+    sort:
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: "Documents"
+    filters:
+      and:
+        - note.type == "document"
+    order:
+      - file.name
+      - note.created
+      - note.tags
+    sort:
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: "Videos"
+    filters:
+      and:
+        - note.type == "video"
+    order:
+      - file.name
+      - note.created
+      - note.tags
+    sort:
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: "Artifacts"
+    filters:
+      and:
+        - note.type == "artifact"
+    order:
+      - file.name
+      - note.created
+      - note.tags
+    sort:
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: "Handwritten notes"
+    filters:
+      and:
+        - note.type == "handwriting"
+    order:
+      - file.name
+      - note.created
+      - note.tags
+    sort:
+      - property: file.name
+        direction: DESC
+  - type: table
+    name: "Sources"
+    filters:
+      and:
+        - note.type == "source"
+    order:
+      - file.name
+      - note.created
+      - note.tags
+    sort:
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: "Bots"
+    filters:
+      and:
+        - note.type == "bot"
+    order:
+      - file.name
+      - note.created
+      - note.tags
+    sort:
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: "Conversations"
+    filters:
+      and:
+        - note.type == "conversation"
+    order:
+      - file.name
+      - note.created
+      - note.tags
+    sort:
+      - property: file.name
+        direction: DESC
