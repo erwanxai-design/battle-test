@@ -109,22 +109,22 @@ et *out-the-loop engineering*.
   - Spéciation réelle via **worktrees Git** isolés (branches `spec-gen{N}`).
   - Red/Blue jouet avec tests effectifs de rejet et non-régression.
 
-## Couche de vie — `ntore/` (vault Obsidian, v0.1)
+## Couche de vie — `vault/` (Obsidian, v0.1)
 
-Le workspace embarque **`ntore/`**, le vault Obsidian de l'OS (couche de vie /
+Le workspace embarque **`vault/`**, le vault Obsidian de l'OS (couche de vie /
 OS personnel), hors du workspace Cargo (`members` explicite, aucun impact Rust) :
 
 - **Socle : ICOR for Life 3.0.3** — dossiers `00 Inbox` → `11 Databases`,
   `_System/` (schéma, templates, outils), `.obsidian/` (14 plugins ICOR),
-  skills `.agents/skills/`, règles dans `ntore/AGENTS.md`.
-- **Module : Superfounder Global OS 7.0.1** (`ntore/12 Superfounder/`) —
+  skills `.agents/skills/`, règles dans `vault/AGENTS.md`.
+- **Module : Superfounder Global OS 7.0.1** (`vault/12 Superfounder/`) —
   13 personas dirigeants, 44 skills GTM/prospection, orchestrateur
   (`python3 "12 Superfounder/scripts/orchestrator.py" list|validate`),
   intégralité du noyau partagé.
-- **Ponts IA** : `ntore/AGENTS.md` (section NTORE, routage vie perso ↔
-  business) et `ntore/CLAUDE.md`.
+- **Ponts IA** : `vault/AGENTS.md` (section « Vault v0.1 », routage vie perso ↔
+  business) et `vault/CLAUDE.md`.
 - **Provenance** : SHA-256 des deux archives sources et règles de fusion dans
-  `ntore/12 Superfounder/SOURCE.md` ; suivi dans `../legacy/INTEGRATIONS.md`.
+  `vault/12 Superfounder/SOURCE.md` ; suivi dans `../legacy/INTEGRATIONS.md`.
 
 ## Usage
 

@@ -1,6 +1,6 @@
 # ICOR for Life
 
-> **NTORE v0.1** — ce vault est la base ICOR for Life 3.0.3 enrichie du module **Superfounder Global OS 7.0.1** (`12 Superfounder/` : 13 personas, 44 skills, orchestrateur, scripts). Le reste de ce README décrit le socle ICOR, inchangé. Provenance et règles de fusion : `12 Superfounder/SOURCE.md` ; pont IA : `AGENTS.md` (section NTORE) et `CLAUDE.md`.
+> **Vault v0.1** — ce vault est la base ICOR for Life 3.0.3 enrichie du module **Superfounder Global OS 7.0.1** (`12 Superfounder/` : 13 personas, 44 skills, orchestrateur, scripts). Le reste de ce README décrit le socle ICOR, inchangé. Provenance et règles de fusion : `12 Superfounder/SOURCE.md` ; pont IA : `AGENTS.md` (section « Vault v0.1 ») et `CLAUDE.md`.
 
 **Beta.** ICOR for Life 3.0 is in beta: it shows how the ICOR methodology works in Obsidian, and it will change as we learn. An update can bring breaking changes; before a breaking update touches your notes, ICOR for Life tells you what changes, makes a backup and waits for your OK.
 

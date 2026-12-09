@@ -2,8 +2,8 @@
 
 > **Mise à jour 2026-12-09** : l'archive #8 `superfounder-global.zip` et
 > `icor-for-life-vault-3.0.3.zip` (arrivée postérieure à cet inventaire) ont été
-> consommées pour livrer **ntore v0.1** — vault Obsidian intégré dans
-> `agentic-os/ntore/` (voir `legacy/INTEGRATIONS.md`). Les deux archives restent
+> consommées pour livrer **vault v0.1** (le vault Obsidian de l'OS) — intégré dans
+> `agentic-os/vault/` (voir `legacy/INTEGRATIONS.md`). Les deux archives restent
 > dans `inbox/`, intactes.
 
 **Branche :** `arena/9ee7968c-battle-test` · **Base :** `2946bcd` · **Méthode :** extraction de chaque ZIP

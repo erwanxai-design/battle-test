@@ -1,11 +1,11 @@
-# SOURCE — NTORE v0.1
+# SOURCE — Vault v0.1
 
 **Fusion créée le 2026-12-09** à partir des deux archives de l'inbox du dépôt `battle-test`.
 Les archives sources sont **lues, jamais modifiées** (règle du dépôt).
 
 | Élément | Archive | SHA-256 | Fichiers |
 |---|---|---|---|
-| **Socle** — vault de base, à la racine de `ntore/` | `inbox/icor-for-life-vault-3.0.3.zip` | `43def961ad43fc0b89e41e79e17d71362aed6dc823049dd5aa15c50f3ff16198` | 224 |
+| **Socle** — vault de base, à la racine de `vault/` | `inbox/icor-for-life-vault-3.0.3.zip` | `43def961ad43fc0b89e41e79e17d71362aed6dc823049dd5aa15c50f3ff16198` | 224 |
 | **Module** — intégralité sous `12 Superfounder/` | `inbox/superfounder-global.zip` | `04f97c135f493bb7588c81cf6e47052dc5de3e297fe34bd3eaa92e58e8379736` | 1 622 |
 
 ## Règles de fusion appliquées
@@ -28,9 +28,9 @@ Les archives sources sont **lues, jamais modifiées** (règle du dépôt).
    `.agents/skills/` (ICOR) **et** dans `12 Superfounder/10_Skills/` (Superfounder) avec des
    rôles différents. Chaque famille reste à sa place ; le routage est décrit dans le pont AGENTS.md.
 5. **Ponts ajoutés** (seuls fichiers créés, hors module) :
-   - section **NTORE v0.1** en tête de `AGENTS.md` (routage vie perso ↔ business) ;
+   - section **Vault v0.1** en tête de `AGENTS.md` (routage vie perso ↔ business) ;
    - `CLAUDE.md` racine (point d'entrée mince pour Claude Code) ;
-   - encart **NTORE v0.1** en tête de `README.md` ;
+   - encart **Vault v0.1** en tête de `README.md` ;
    - ce fichier.
 6. **Secrets** : `.env` jamais créé ; le `.env.example` et le `.gitignore` de Superfounder
    sont conservés dans `12 Superfounder/` (ils couvrent `.env`, cookies, compteurs de scripts).

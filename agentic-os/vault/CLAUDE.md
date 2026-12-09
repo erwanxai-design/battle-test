@@ -1,4 +1,4 @@
-# NTORE v0.1 — CLAUDE.md
+# Vault v0.1 — CLAUDE.md
 
 Vault Obsidian de l'OS : **ICOR for Life 3.0.3** (socle) + **Superfounder Global OS 7.0.1** (module `12 Superfounder/`).
 

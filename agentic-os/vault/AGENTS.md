@@ -1,6 +1,6 @@
 # AGENTS.md: how this folder works
 
-> **NTORE v0.1 — note de fusion (2026-12-09).** Ce vault est **ntore v0.1** : le socle est ICOR for Life 3.0.3 (toutes les règles ci-dessous s'appliquent, inchangées), enrichi du module **Superfounder Global OS 7.0.1** qui vit entier dans `12 Superfounder/`.
+> **Vault v0.1 — note de fusion (2026-12-09).** Ce dossier est **vault v0.1** : le socle est ICOR for Life 3.0.3 (toutes les règles ci-dessous s'appliquent, inchangées), enrichi du module **Superfounder Global OS 7.0.1** qui vit entier dans `12 Superfounder/`.
 > - **Vie perso** — notes, journal, objets, contacts, sources, workbench, routines : structure et règles ICOR ci-dessous.
 > - **Business** — 13 personas dirigeants, prospection, contenu, GTM : ouvrir `12 Superfounder/CLAUDE.md` (orchestrateur) ; skills dans `12 Superfounder/10_Skills/`, agents dans `12 Superfounder/personas/<slug>/`, CLI `python3 "12 Superfounder/scripts/orchestrator.py" list`.
 > - **Skills** — ceux d'ICOR restent dans `.agents/skills/` et `.claude/skills/` ; ceux de Superfounder restent dans `12 Superfounder/10_Skills/` : **ne pas les fusionner** (`weekly-review` existe des deux côtés).
