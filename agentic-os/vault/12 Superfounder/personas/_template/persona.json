@@ -1,0 +1,11 @@
+{
+  "slug": "prenom-nom",
+  "name": "Prénom Nom",
+  "company": "Nom de l'entreprise",
+  "sector": "Secteur d'activité",
+  "location": "Ville (département)",
+  "audience": "B2B / B2C + qui",
+  "offer": "Ce que vend l'entreprise, en une phrase",
+  "source_repo": "superfounder-os-prenom-nom",
+  "socle": "7.0.1"
+}

@@ -1,0 +1,107 @@
+{
+  "collapse-filter": true,
+  "search": "",
+  "showTags": false,
+  "showAttachments": false,
+  "hideUnresolved": false,
+  "showOrphans": true,
+  "collapse-color-groups": true,
+  "colorGroups": [
+    {
+      "query": "[type:project]",
+      "color": {
+        "a": 1,
+        "rgb": 10521599
+      }
+    },
+    {
+      "query": "[type:goal]",
+      "color": {
+        "a": 1,
+        "rgb": 15771458
+      }
+    },
+    {
+      "query": "[type:key-element]",
+      "color": {
+        "a": 1,
+        "rgb": 4506765
+      }
+    },
+    {
+      "query": "[type:topic]",
+      "color": {
+        "a": 1,
+        "rgb": 7050751
+      }
+    },
+    {
+      "query": "[type:habit]",
+      "color": {
+        "a": 1,
+        "rgb": 2932656
+      }
+    },
+    {
+      "query": "[type:person]",
+      "color": {
+        "a": 1,
+        "rgb": 14977744
+      }
+    },
+    {
+      "query": "[type:company]",
+      "color": {
+        "a": 1,
+        "rgb": 9674936
+      }
+    },
+    {
+      "query": "[type:journal]",
+      "color": {
+        "a": 1,
+        "rgb": 14465890
+      }
+    },
+    {
+      "query": "[type:source]",
+      "color": {
+        "a": 1,
+        "rgb": 13609070
+      }
+    },
+    {
+      "query": "[type:note]",
+      "color": {
+        "a": 1,
+        "rgb": 11186879
+      }
+    },
+    {
+      "query": "[type:document]",
+      "color": {
+        "a": 1,
+        "rgb": 11186879
+      }
+    },
+    {
+      "query": "path:\"01 Daily Notes\"",
+      "color": {
+        "a": 1,
+        "rgb": 8028042
+      }
+    }
+  ],
+  "collapse-display": true,
+  "showArrow": false,
+  "textFadeMultiplier": 0,
+  "nodeSizeMultiplier": 1,
+  "lineSizeMultiplier": 1,
+  "collapse-forces": true,
+  "centerStrength": 0.52,
+  "repelStrength": 10,
+  "linkStrength": 1,
+  "linkDistance": 250,
+  "scale": 3.490985530570219,
+  "close": false
+}

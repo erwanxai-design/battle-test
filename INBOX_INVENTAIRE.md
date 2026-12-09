@@ -1,5 +1,11 @@
 # 📥 Inventaire de l'inbox — 15 archives, état au 2026-12-07
 
+> **Mise à jour 2026-12-09** : l'archive #8 `superfounder-global.zip` et
+> `icor-for-life-vault-3.0.3.zip` (arrivée postérieure à cet inventaire) ont été
+> consommées pour livrer **vault v0.1** (le vault Obsidian de l'OS) — intégré dans
+> `agentic-os/vault/` (voir `legacy/INTEGRATIONS.md`). Les deux archives restent
+> dans `inbox/`, intactes.
+
 **Branche :** `arena/9ee7968c-battle-test` · **Base :** `2946bcd` · **Méthode :** extraction de chaque ZIP
 dans un répertoire temporaire, lecture des README/manifests, comptage des fichiers, vérification des
 dépendances d'exécution disponibles dans le sandbox (Python 3.11 ✅ · Node 22 ✅ · Rust ❌).

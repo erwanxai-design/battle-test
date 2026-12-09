@@ -1,0 +1,11 @@
+{
+  "slug": "leonard-azria",
+  "name": "Leonard Azria",
+  "company": "AccessMedia",
+  "sector": "Agence de contenus éditoriaux / influence (partenaire Figaro)",
+  "location": "Paris",
+  "audience": "B2B annonceurs, institutions, sujets à enjeux",
+  "offer": "Rubriques Connexion sur LeFigaro.fr (Santé, Affaires Publiques, International)",
+  "source_repo": "superfounder-os-leonard-azria",
+  "socle": "6.4.0"
+}

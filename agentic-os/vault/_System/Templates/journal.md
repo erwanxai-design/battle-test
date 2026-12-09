@@ -1,0 +1,21 @@
+---
+type: journal
+title: 
+date: {{date}}
+journal_type: 
+created: {{date}}
+key_element: 
+mood: 
+linked_people: []
+linked_topics: []
+linked_projects: []
+source: 
+tags: []
+---
+## Original Text
+
+
+
+## AI Expansion
+
+

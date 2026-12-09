@@ -21,6 +21,8 @@ progression sur la colonne **État** et **Session / PR**.
 | `os-test-2.zip` | 2.3M | ✅ intégrée | `agentic-os/kernel/` + `agentic-os/axiom/` | fusion PR #1 |
 | `OS test 2.md` | 2.9K | ✅ intégrée | spécifications → `agentic-os/kernel/` | fusion PR #1 |
 | `os-test-3.zip` | 115K | ✅ intégrée | `agentic-os/axiom/` + `agentic-os/arenas/` | fusion PR #1 |
+| `icor-for-life-vault-3.0.3.zip` | 4.0M | ✅ intégrée | `agentic-os/vault/` — **socle ICOR** de vault v0.1 | branche `arena/d6a34012-battle-test`, PR #14 |
+| `superfounder-global.zip` | 1.9M | ✅ intégrée | `agentic-os/vault/12 Superfounder/` — **module Superfounder** de vault v0.1 | branche `arena/d6a34012-battle-test`, PR #14 |
 | `OS test 3.md` | 1.1K | ✅ intégrée | spécifications → `agentic-os/axiom/` | fusion PR #1 |
 
 Sources archivées dans `legacy/build-1/`, `legacy/build-2/`, `legacy/build-3/`.
@@ -33,7 +35,6 @@ Sources archivées dans `legacy/build-1/`, `legacy/build-2/`, `legacy/build-3/`.
 | `darkfactory-local.zip` | 6.1M | ⏳ à faire | metrier déterminer | — |
 | `pack_construction_metafactory.zip` | 6.5M | ⏳ à faire | metrier déterminer | — |
 | `pack_construction_metafactory_en.zip` | 6.5M | ⏳ à faire | metrier déterminer | — |
-| `superfounder-global.zip` | 1.9M | ⏳ à faire | metrier déterminer | — |
 | `eliott-meunier-catalogue-main.zip` | 358K | ⏳ à faire | metrier déterminer | — |
 | `opendevindex_session.zip` | 17M | ⏳ à faire | metrier déterminer | — |
 | `takeout-20261202T164254Z-1-001.zip` | 6.0M | ⏳ à faire | metrier déterminer | — |
@@ -51,6 +52,6 @@ Sources archivées dans `legacy/build-1/`, `legacy/build-2/`, `legacy/build-3/`.
 
 ## Indicateurs
 
-- **Intégrées :** 6 / 15
-- **En racine (à intégrer) :** 9
+- **Intégrées :** 8 / 16
+- **En racine (à intégrer) :** 8
 - **En cours :** 0
